@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, 'sitemap', ~{::content})}">
+<head>
+    <title>Mapa do Site | Novo SIGA</title>
+</head>
+<body>
+    <div th:fragment="content">
+        <!-- Page Header -->
+        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8 pb-5 border-b border-[#3e4656]">
+            <div>
+                <h1 class="text-2xl md:text-3xl font-medium text-white tracking-tight">Mapa do Site</h1>
+                <p class="mt-1 text-xs text-slate-300">
+                    Visão hierárquica de todas as páginas e módulos disponíveis no Novo SIGA.
+                </p>
+            </div>
+
+            <a th:href="@{/sitemap.xml}" target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-sm text-xs font-medium text-slate-200 hover:text-white bg-[#373e4e] hover:bg-[#434b5e] border border-[#4d5669] transition-colors shadow-sm">
+                <i class="ph ph-code text-sm"></i>
+                <span>Ver sitemap.xml</span>
+            </a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Gestão Acadêmica -->
+            <section class="bg-[#242933] border border-[#3e4656] rounded-lg p-6 space-y-5 shadow-sm">
+                <div class="flex items-center gap-2.5 border-b border-[#3e4656] pb-3">
+                    <i class="ph ph-graduation-cap text-lg text-blue-400"></i>
+                    <h2 class="text-base font-semibold text-white">Gestão Acadêmica</h2>
+                </div>
+
+                <div class="space-y-4 text-xs">
+                    <div>
+                        <h3 class="font-semibold text-slate-200 mb-1.5">Alunos</h3>
+                        <ul class="space-y-1.5 text-slate-300">
+                            <li><a th:href="@{/alunos/listar}" class="hover:text-white hover:underline underline-offset-4">Listar e pesquisar alunos</a></li>
+                            <li><a th:href="@{/alunos/criar}" class="hover:text-white hover:underline underline-offset-4">Cadastrar novo aluno</a></li>
+                            <li><a th:href="@{/alunos/por-curso}" class="hover:text-white hover:underline underline-offset-4">Alunos agrupados por curso</a></li>
+                        </ul>
+                    </div>
+
+                    <div>
+                        <h3 class="font-semibold text-slate-200 mb-1.5">Professores</h3>
+                        <ul class="space-y-1.5 text-slate-300">
+                            <li><a th:href="@{/professores/listar}" class="hover:text-white hover:underline underline-offset-4">Listar e pesquisar professores</a></li>
+                            <li><a th:href="@{/professores/criar}" class="hover:text-white hover:underline underline-offset-4">Cadastrar novo professor</a></li>
+                        </ul>
+                    </div>
+
+                    <div>
+                        <h3 class="font-semibold text-slate-200 mb-1.5">Cursos e Disciplinas</h3>
+                        <ul class="space-y-1.5 text-slate-300">
+                            <li><a th:href="@{/cursos/listar}" class="hover:text-white hover:underline underline-offset-4">Listar e filtrar cursos</a></li>
+                            <li><a th:href="@{/cursos/criar}" class="hover:text-white hover:underline underline-offset-4">Cadastrar novo curso</a></li>
+                            <li><a th:href="@{/disciplinas/listar}" class="hover:text-white hover:underline underline-offset-4">Listar e filtrar disciplinas</a></li>
+                            <li><a th:href="@{/disciplinas/criar}" class="hover:text-white hover:underline underline-offset-4">Cadastrar nova disciplina</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Catálogo e Pedidos -->
+            <section class="bg-[#242933] border border-[#3e4656] rounded-lg p-6 space-y-5 shadow-sm">
+                <div class="flex items-center gap-2.5 border-b border-[#3e4656] pb-3">
+                    <i class="ph ph-shopping-cart text-lg text-emerald-400"></i>
+                    <h2 class="text-base font-semibold text-white">Catálogo e Pedidos</h2>
+                </div>
+
+                <div class="space-y-4 text-xs">
+                    <div>
+                        <h3 class="font-semibold text-slate-200 mb-1.5">Produtos</h3>
+                        <ul class="space-y-1.5 text-slate-300">
+                            <li><a th:href="@{/produtos/listar}" class="hover:text-white hover:underline underline-offset-4">Catálogo com pesquisa, filtros e autocomplete</a></li>
+                            <li><a th:href="@{/produtos/criar}" class="hover:text-white hover:underline underline-offset-4">Cadastrar novo produto</a></li>
+                        </ul>
+                    </div>
+
+                    <div>
+                        <h3 class="font-semibold text-slate-200 mb-1.5">Pedidos (Carrinho)</h3>
+                        <ul class="space-y-1.5 text-slate-300">
+                            <li><a th:href="@{/pedidos/listar}" class="hover:text-white hover:underline underline-offset-4">Consultar e filtrar pedidos</a></li>
+                            <li><a th:href="@{/pedidos/criar}" class="hover:text-white hover:underline underline-offset-4">Registrar novo pedido</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Relatórios e Portal -->
+            <section class="bg-[#242933] border border-[#3e4656] rounded-lg p-6 space-y-5 shadow-sm">
+                <div class="flex items-center gap-2.5 border-b border-[#3e4656] pb-3">
+                    <i class="ph ph-compass text-lg text-slate-300"></i>
+                    <h2 class="text-base font-semibold text-white">Relatórios e Portal</h2>
+                </div>
+
+                <div class="space-y-4 text-xs">
+                    <div>
+                        <h3 class="font-semibold text-slate-200 mb-1.5">Navegação Geral</h3>
+                        <ul class="space-y-1.5 text-slate-300">
+                            <li><a th:href="@{/novosiga}" class="hover:text-white hover:underline underline-offset-4">Página inicial do Portal</a></li>
+                            <li><a th:href="@{/relatorios/alunos}" class="hover:text-white hover:underline underline-offset-4">Relatório de alunos (HTML / PDF)</a></li>
+                            <li><a th:href="@{/sitemap.xml}" target="_blank" rel="noopener noreferrer" class="hover:text-white hover:underline underline-offset-4">Sitemap XML (motores de busca)</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+</body>
+</html>

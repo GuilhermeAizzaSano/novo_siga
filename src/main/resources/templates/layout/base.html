@@ -107,6 +107,12 @@
                 <i class="ph ph-file-pdf text-lg shrink-0"></i>
                 <span class="text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap">Relatórios</span>
             </a>
+
+            <a th:href="@{/sitemap}"
+               th:class="${activePage == 'sitemap'} ? 'flex items-center h-9 px-2 rounded-md bg-[#373e4e] text-white border border-[#4d5669] transition-colors gap-3' : 'flex items-center h-9 px-2 rounded-md hover:bg-[#373e4e]/60 hover:text-white transition-colors gap-3'">
+                <i class="ph ph-tree-structure text-lg shrink-0"></i>
+                <span class="text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap">Mapa do Site</span>
+            </a>
         </div>
 
         <!-- Footer da Sidebar / Perfil do Usuário -->
@@ -147,7 +153,10 @@
                 class="border-t border-[#3e4656] bg-[#242933] mt-auto">
             <div class="max-w-6xl mx-auto px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
                 <span>Novo SIGA &mdash; Sistema de Gestão Acadêmica</span>
-                <span>Módulo Discente</span>
+                <div class="flex items-center gap-4">
+                    <a th:href="@{/sitemap}" class="hover:text-white transition-colors">Mapa do Site</a>
+                    <a th:href="@{/sitemap.xml}" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors font-mono">sitemap.xml</a>
+                </div>
             </div>
         </footer>
     </div>

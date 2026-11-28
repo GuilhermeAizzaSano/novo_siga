@@ -10,11 +10,12 @@
 
 O **Novo SIGA** é uma aplicação Web desenvolvida em **Spring Boot** com **Thymeleaf** e **PostgreSQL** voltada à gestão acadêmica e ao catálogo de produtos/pedidos institucionais (contendo cadastro de produtos com imagem e valor, além de módulo de pedidos com carrinho de itens, cálculo de subtotais e totalizador).
 
-Para a **Avaliação Final de Projeto de Encontrabilidade**, todas as listagens do sistema (**Produtos, Alunos, Professores, Cursos, Disciplinas e Pedidos**) foram evoluídas de consultas estáticas (`findAll()`) para uma experiência completa de localização de registros, integrando **três recursos de encontrabilidade** (superando o mínimo de dois exigidos no enunciado):
+Para a **Avaliação Final de Projeto de Encontrabilidade**, todas as listagens do sistema (**Produtos, Alunos, Professores, Cursos, Disciplinas e Pedidos**) foram evoluídas de consultas estáticas (`findAll()`) para uma experiência completa de localização de registros, integrando **quatro recursos de encontrabilidade** (superando o mínimo de dois exigidos no enunciado):
 
 1. **Campo de Pesquisa** (busca por palavras-chave em múltiplos atributos).
 2. **Filtros de Pesquisa** (refinamento cumulativo específico por módulo).
 3. **Sugestões de Busca / Autocomplete** (sugestões em tempo real enquanto o usuário digita).
+4. **Sitemap — Mapa do Site** (página navegável `/sitemap` e feed padrão `/sitemap.xml` para motores de busca).
 
 ---
 
@@ -66,7 +67,11 @@ Para a **Avaliação Final de Projeto de Encontrabilidade**, todas as listagens 
 - **Interação:** Suporta seleção por clique (`mousedown`) ou teclado (`ArrowDown`, `ArrowUp`, `Enter`, `Escape`). Ao escolher uma sugestão, o campo é preenchido e a filtragem é executada imediatamente. Se nenhum item corresponder, o dropdown informa *"Nenhuma sugestão encontrada."*.
 - **Contribuição para a encontrabilidade:** Antecipa resultados antes mesmo do recarregamento da página, reduz erros de digitação e acelera drasticamente o tempo até a localização do item desejado.
 
-### 4.4. Cobertura em Todos os Módulos do Sistema
+### 4.4. Recurso 10 — Sitemap (Mapa do Site HTML e XML)
+- **Como funciona:** Disponibiliza a página `/sitemap` (acessível pelo menu lateral e pelo rodapé de todas as telas) exibindo todas as rotas do portal organizadas em três blocos (**Gestão Acadêmica**, **Catálogo e Pedidos** e **Relatórios e Portal**), além do endpoint `/sitemap.xml` no protocolo Sitemaps 0.9 (`application/xml`) para indexadores.
+- **Contribuição para a encontrabilidade:** Oferece visão global imediata de toda a arquitetura de informação do sistema, facilitando a descoberta de páginas internas tanto por usuários humanos quanto por buscadores.
+
+### 4.5. Cobertura em Todos os Módulos do Sistema
 Além de **Produtos** (utilizado como exemplo principal nos slides de apresentação), o mesmo padrão de **Campo de Pesquisa + Filtros Dinâmicos + Sugestões de Busca (Autocomplete)** foi implementado em todas as entidades do sistema:
 
 - **Produtos (`/produtos/listar` e `/produtos/sugestoes`):** pesquisa em `descricao`, `marca` e `modelo`; filtros por `marca` e faixa de preço (`minPreco`/`maxPreco`).
@@ -159,6 +164,7 @@ No diretório raiz do projeto, execute via Maven Wrapper:
 - **Catálogo de Produtos (com Pesquisa, Filtros e Sugestões):** `http://localhost:8080/produtos/listar`
 - **Cadastro de Produtos:** `http://localhost:8080/produtos/criar`
 - **Endpoint REST de Sugestões (JSON):** `http://localhost:8080/produtos/sugestoes?termo=note`
+- **Mapa do Site (HTML e XML):** `http://localhost:8080/sitemap` e `http://localhost:8080/sitemap.xml`
 
 ---
 
@@ -168,14 +174,14 @@ Os testes unitários (`ProdutoServiceTest`) e os testes de camada Web/Thymeleaf 
 
 - **Windows (PowerShell):**
   ```powershell
-  .\mvnw.cmd test "-Dtest=ProdutoServiceTest,ProdutoControllerTest,ModulosEncontrabilidadeControllerTest"
+  .\mvnw.cmd test "-Dtest=ProdutoServiceTest,ProdutoControllerTest,ModulosEncontrabilidadeControllerTest,NovoSigaControllerTest"
   ```
 - **Linux / macOS:**
   ```bash
-  ./mvnw test -Dtest=ProdutoServiceTest,ProdutoControllerTest,ModulosEncontrabilidadeControllerTest
+  ./mvnw test -Dtest=ProdutoServiceTest,ProdutoControllerTest,ModulosEncontrabilidadeControllerTest,NovoSigaControllerTest
   ```
 
-Resultado esperado: **13 testes executados, 0 falhas, 0 erros** (ou **14 testes** rodando `.\mvnw.cmd test` completo com o PostgreSQL ativo), validando:
+Resultado esperado: **15 testes executados, 0 falhas, 0 erros** (ou **16 testes** rodando `.\mvnw.cmd test` completo com o PostgreSQL ativo), validando:
 - Corte de termos com menos de 2 caracteres e normalização/limite de 5 resultados nas sugestões.
 - Listagem de marcas distintas.
 - Inversão automática de `minPreco > maxPreco` na `Specification`.

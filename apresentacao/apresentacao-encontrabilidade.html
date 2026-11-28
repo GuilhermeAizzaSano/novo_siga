@@ -213,7 +213,7 @@
             grid-template-columns: 56px 240px 1fr;
             gap: 24px;
             align-items: baseline;
-            padding: 20px 0;
+            padding: 15px 0;
             border-bottom: 1px solid var(--line);
         }
 
@@ -487,7 +487,7 @@
             <div class="content">
                 <h1>Recursos de Encontrabilidade no <span class="accent">Novo SIGA</span></h1>
                 <p class="lead">
-                    Implementação de campo de pesquisa, filtros por marca e faixa de preço e sugestões de busca em tempo real no módulo de Produtos.
+                    Implementação de campo de pesquisa, filtros dinâmicos, sugestões de busca em tempo real e mapa do site (HTML e XML) no portal.
                 </p>
             </div>
             <div class="cover-meta">
@@ -515,29 +515,34 @@
             <div class="content">
                 <h2>Recursos selecionados e o porquê foram selecionados</h2>
                 <p style="max-width: 78ch;">
-                    O <strong>Novo SIGA</strong> gerencia dados acadêmicos e um módulo comercial de Produtos e Pedidos, mas <code>/produtos/listar</code> executava apenas <code>findAll()</code>. Selecionamos 3 recursos que aproveitam <code>descricao</code>, <code>marca</code>, <code>modelo</code> e <code>valor</code> já existentes no PostgreSQL:
+                    O <strong>Novo SIGA</strong> centraliza módulos acadêmicos e comerciais, mas suas listagens executavam apenas <code>findAll()</code>. Aplicamos 4 recursos em todo o sistema (usando <strong>Produtos</strong> como exemplo técnico abaixo):
                 </p>
                 <div class="num-list">
                     <div class="num-row">
                         <span class="num-idx">01</span>
                         <span class="num-title">Campo de pesquisa</span>
-                        <span class="num-desc"><strong>O porquê:</strong> elimina a varredura manual na tabela permitindo busca case-insensitive simultânea em <code>descricao</code>, <code>marca</code> e <code>modelo</code>.</span>
+                        <span class="num-desc"><strong>O porquê:</strong> elimina a varredura manual permitindo busca case-insensitive simultânea em múltiplos atributos (ex.: <code>descricao</code>, <code>marca</code>, <code>modelo</code>).</span>
                     </div>
                     <div class="num-row">
                         <span class="num-idx">02</span>
                         <span class="num-title">Filtros de pesquisa</span>
-                        <span class="num-desc"><strong>O porquê:</strong> atende navegação exploratória por orçamento e fabricante usando <code>marca</code> dinâmica e faixa de <code>valor</code> (<code>minPreco</code>/<code>maxPreco</code>).</span>
+                        <span class="num-desc"><strong>O porquê:</strong> atende navegação exploratória por critérios reais do banco (ex.: <code>marca</code> dinâmica e faixa de <code>valor</code>).</span>
                     </div>
                     <div class="num-row">
                         <span class="num-idx">03</span>
                         <span class="num-title">Sugestões de busca</span>
-                        <span class="num-desc"><strong>O porquê:</strong> antecipa resultados em tempo real (autocomplete JSON a partir de 2 letras), reduzindo erros de digitação e tempo de busca.</span>
+                        <span class="num-desc"><strong>O porquê:</strong> antecipa resultados em tempo real (autocomplete JSON a partir de 2 letras), reduzindo erros de digitação.</span>
+                    </div>
+                    <div class="num-row">
+                        <span class="num-idx">04</span>
+                        <span class="num-title">Sitemap (HTML e XML)</span>
+                        <span class="num-desc"><strong>O porquê:</strong> expõe a hierarquia completa de rotas em <code>/sitemap</code> (usuários) e <code>/sitemap.xml</code> (buscadores).</span>
                     </div>
                 </div>
             </div>
             <div class="foot">
-                <span>Supera o mínimo de 2 recursos exigidos</span>
-                <span>Busca direta + exploratória + assistida · Zero migração de banco</span>
+                <span>4 recursos integrados (mínimo exigido: 2)</span>
+                <span>Aplicado nos 6 módulos · Zero migração de banco</span>
             </div>
         </section>
 
@@ -663,20 +668,20 @@ List&lt;ProdutoSugestaoDTO&gt; buscarSugestoes(
                 </div>
                 <div class="cols-4">
                     <div class="col-block subtle">
-                        <h3>1. Digitar termo</h3>
-                        <p style="font-size:13px;">Mostrar autocomplete abrindo após 2 letras com preço formatado.</p>
+                        <h3>1. Autocomplete</h3>
+                        <p style="font-size:13px;">Digitar 2+ letras e mostrar dropdown com preço formatado.</p>
                     </div>
                     <div class="col-block subtle">
-                        <h3>2. Pesquisar</h3>
-                        <p style="font-size:13px;">Buscar termo case-insensitive e conferir URL e contador.</p>
+                        <h3>2. Pesquisa + Filtros</h3>
+                        <p style="font-size:13px;">Combinar termo, marca e faixa de preço (inclusive min &gt; max).</p>
                     </div>
                     <div class="col-block subtle">
-                        <h3>3. Filtrar</h3>
-                        <p style="font-size:13px;">Combinar marca + faixa de preço (inclusive min &gt; max).</p>
-                    </div>
-                    <div class="col-block subtle">
-                        <h3>4. Sem retorno</h3>
+                        <h3>3. Sem retorno</h3>
                         <p style="font-size:13px;">Validar empty state e restaurar tudo com Limpar filtros.</p>
+                    </div>
+                    <div class="col-block subtle">
+                        <h3>4. Mapa do Site</h3>
+                        <p style="font-size:13px;">Abrir <code>/sitemap</code> e <code>/sitemap.xml</code> pelo rodapé/menu.</p>
                     </div>
                 </div>
             </div>
@@ -742,15 +747,15 @@ List&lt;ProdutoSugestaoDTO&gt; buscarSugestoes(
             <div class="content">
                 <div class="stat-row">
                     <div>
-                        <div class="stat-val">3</div>
-                        <div class="stat-label">Recursos integrados no mesmo fluxo</div>
+                        <div class="stat-val">4</div>
+                        <div class="stat-label">Recursos integrados (Pesquisa, Filtros, Sugestões, Sitemap)</div>
                     </div>
                     <div>
                         <div class="stat-val">0</div>
                         <div class="stat-label">Alterações no schema do PostgreSQL</div>
                     </div>
                     <div>
-                        <div class="stat-val">8 / 8</div>
+                        <div class="stat-val">16 / 16</div>
                         <div class="stat-label">Testes automatizados + E2E validados</div>
                     </div>
                 </div>
