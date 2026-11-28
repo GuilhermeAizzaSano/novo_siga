@@ -6,105 +6,377 @@
 </head>
 <body>
     <div th:fragment="content">
-        <!-- Page Header -->
-        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8 pb-5 border-b border-[#3e4656]">
+        <!-- Cabeçalho -->
+        <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-6 pb-5 border-b border-[#3e4656]">
             <div>
+                <p class="text-[11px] font-mono uppercase tracking-wider text-blue-400 mb-1">Arquitetura de Informação</p>
                 <h1 class="text-2xl md:text-3xl font-medium text-white tracking-tight">Mapa do Site</h1>
                 <p class="mt-1 text-xs text-slate-300">
-                    Visão hierárquica de todas as páginas e módulos disponíveis no Novo SIGA.
+                    Hierarquia completa de seções, módulos e páginas do Novo SIGA com rotas diretas.
                 </p>
             </div>
 
-            <a th:href="@{/sitemap.xml}" target="_blank" rel="noopener noreferrer"
-               class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-sm text-xs font-medium text-slate-200 hover:text-white bg-[#373e4e] hover:bg-[#434b5e] border border-[#4d5669] transition-colors shadow-sm">
-                <i class="ph ph-code text-sm"></i>
-                <span>Ver sitemap.xml</span>
-            </a>
+            <div class="flex items-center gap-2.5">
+                <a th:href="@{/novosiga}"
+                   class="inline-flex items-center gap-1.5 px-3 py-2 rounded-sm text-xs font-medium text-slate-200 hover:text-white bg-[#242933] hover:bg-[#373e4e] border border-[#3e4656] transition-colors">
+                    <i class="ph ph-house text-sm"></i>
+                    <span>Raiz (/novosiga)</span>
+                </a>
+                <a th:href="@{/sitemap.xml}" target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center gap-1.5 px-3 py-2 rounded-sm text-xs font-medium text-slate-200 hover:text-white bg-[#373e4e] hover:bg-[#434b5e] border border-[#4d5669] transition-colors">
+                    <i class="ph ph-code text-sm"></i>
+                    <span>sitemap.xml</span>
+                </a>
+            </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <!-- Gestão Acadêmica -->
-            <section class="bg-[#242933] border border-[#3e4656] rounded-lg p-6 space-y-5 shadow-sm">
-                <div class="flex items-center gap-2.5 border-b border-[#3e4656] pb-3">
-                    <i class="ph ph-graduation-cap text-lg text-blue-400"></i>
-                    <h2 class="text-base font-semibold text-white">Gestão Acadêmica</h2>
-                </div>
+        <!-- Barra de filtro rápido de páginas + legenda visual -->
+        <div class="mb-6 bg-[#242933] border border-[#3e4656] rounded-lg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="relative flex-1 max-w-md">
+                <i class="ph ph-magnifying-glass text-slate-400 text-sm absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input type="text" id="filtro-sitemap"
+                       placeholder="Filtrar páginas do mapa por nome ou rota (ex.: produtos, criar, pdf)..."
+                       aria-label="Filtrar páginas no mapa do site"
+                       class="w-full pl-9 pr-3 py-2 bg-[#1e232a] border border-[#4d5669] rounded-sm text-xs text-white placeholder-slate-400 focus:outline-none focus:border-slate-300 transition-colors">
+            </div>
 
-                <div class="space-y-4 text-xs">
-                    <div>
-                        <h3 class="font-semibold text-slate-200 mb-1.5">Alunos</h3>
-                        <ul class="space-y-1.5 text-slate-300">
-                            <li><a th:href="@{/alunos/listar}" class="hover:text-white hover:underline underline-offset-4">Listar e pesquisar alunos</a></li>
-                            <li><a th:href="@{/alunos/criar}" class="hover:text-white hover:underline underline-offset-4">Cadastrar novo aluno</a></li>
-                            <li><a th:href="@{/alunos/por-curso}" class="hover:text-white hover:underline underline-offset-4">Alunos agrupados por curso</a></li>
+            <div class="flex flex-wrap items-center gap-3 text-[11px] text-slate-400">
+                <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-blue-400"></span>Listagem / Busca</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>Cadastro</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-400"></span>Relatório / XML</span>
+            </div>
+        </div>
+
+        <!-- Árvore de Seções -->
+        <div class="space-y-6" id="sitemap-arvore">
+
+            <!-- SEÇÃO 01: GESTÃO ACADÊMICA -->
+            <section class="sitemap-secao bg-[#242933] border border-[#3e4656] rounded-lg overflow-hidden">
+                <header class="px-6 py-4 bg-[#1e232a]/60 border-b border-[#3e4656] flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <span class="text-xs font-mono text-blue-400 font-semibold">01</span>
+                        <div>
+                            <h2 class="text-base font-semibold text-white">Gestão Acadêmica</h2>
+                            <p class="text-[11px] text-slate-400">Módulos de discentes, docentes e matriz curricular</p>
+                        </div>
+                    </div>
+                    <span class="text-[11px] font-mono text-slate-400">4 módulos · 9 páginas</span>
+                </header>
+
+                <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Módulo: Alunos -->
+                    <div class="sitemap-modulo space-y-2.5">
+                        <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-200">
+                            <i class="ph ph-user text-blue-400 text-sm"></i>
+                            <span>Módulo: Alunos</span>
+                        </div>
+                        <ul class="border-l-2 border-[#3e4656] pl-4 space-y-2">
+                            <li class="sitemap-item" data-search="alunos listar pesquisar filtro curso estado">
+                                <a th:href="@{/alunos/listar}" class="group block p-3 rounded-md bg-[#1e232a] hover:bg-[#2a303c] border border-[#3e4656]/80 hover:border-blue-500/50 transition-colors">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-sm font-medium text-white group-hover:text-blue-300">Lista de Alunos</span>
+                                        <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-500/15 text-blue-300 border border-blue-500/30">Listagem</span>
+                                    </div>
+                                    <p class="text-xs text-slate-400 mt-1">Pesquisa por nome/CPF/cidade, filtros por curso e UF e autocomplete.</p>
+                                    <span class="inline-block mt-1.5 text-[11px] font-mono text-slate-500 group-hover:text-slate-300">/alunos/listar</span>
+                                </a>
+                            </li>
+                            <li class="sitemap-item" data-search="alunos criar cadastrar novo matricula">
+                                <a th:href="@{/alunos/criar}" class="group block p-3 rounded-md bg-[#1e232a] hover:bg-[#2a303c] border border-[#3e4656]/80 hover:border-emerald-500/50 transition-colors">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-sm font-medium text-white group-hover:text-emerald-300">Cadastrar Aluno</span>
+                                        <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Cadastro</span>
+                                    </div>
+                                    <p class="text-xs text-slate-400 mt-1">Formulário de matrícula com upload de foto e vínculo de curso.</p>
+                                    <span class="inline-block mt-1.5 text-[11px] font-mono text-slate-500 group-hover:text-slate-300">/alunos/criar</span>
+                                </a>
+                            </li>
+                            <li class="sitemap-item" data-search="alunos por curso agrupados visao">
+                                <a th:href="@{/alunos/por-curso}" class="group block p-3 rounded-md bg-[#1e232a] hover:bg-[#2a303c] border border-[#3e4656]/80 hover:border-blue-500/50 transition-colors">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-sm font-medium text-white group-hover:text-blue-300">Alunos por Curso</span>
+                                        <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-500/15 text-blue-300 border border-blue-500/30">Consulta</span>
+                                    </div>
+                                    <p class="text-xs text-slate-400 mt-1">Visualização dos discentes ordenados e agrupados por curso.</p>
+                                    <span class="inline-block mt-1.5 text-[11px] font-mono text-slate-500 group-hover:text-slate-300">/alunos/por-curso</span>
+                                </a>
+                            </li>
                         </ul>
                     </div>
 
-                    <div>
-                        <h3 class="font-semibold text-slate-200 mb-1.5">Professores</h3>
-                        <ul class="space-y-1.5 text-slate-300">
-                            <li><a th:href="@{/professores/listar}" class="hover:text-white hover:underline underline-offset-4">Listar e pesquisar professores</a></li>
-                            <li><a th:href="@{/professores/criar}" class="hover:text-white hover:underline underline-offset-4">Cadastrar novo professor</a></li>
+                    <!-- Módulo: Professores -->
+                    <div class="sitemap-modulo space-y-2.5">
+                        <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-200">
+                            <i class="ph ph-chalkboard-teacher text-blue-400 text-sm"></i>
+                            <span>Módulo: Professores</span>
+                        </div>
+                        <ul class="border-l-2 border-[#3e4656] pl-4 space-y-2">
+                            <li class="sitemap-item" data-search="professores listar pesquisar graduacao cpf">
+                                <a th:href="@{/professores/listar}" class="group block p-3 rounded-md bg-[#1e232a] hover:bg-[#2a303c] border border-[#3e4656]/80 hover:border-blue-500/50 transition-colors">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-sm font-medium text-white group-hover:text-blue-300">Lista de Professores</span>
+                                        <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-500/15 text-blue-300 border border-blue-500/30">Listagem</span>
+                                    </div>
+                                    <p class="text-xs text-slate-400 mt-1">Busca por nome/CPF/graduação, filtro por titulação e sugestões.</p>
+                                    <span class="inline-block mt-1.5 text-[11px] font-mono text-slate-500 group-hover:text-slate-300">/professores/listar</span>
+                                </a>
+                            </li>
+                            <li class="sitemap-item" data-search="professores criar cadastrar docente">
+                                <a th:href="@{/professores/criar}" class="group block p-3 rounded-md bg-[#1e232a] hover:bg-[#2a303c] border border-[#3e4656]/80 hover:border-emerald-500/50 transition-colors">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-sm font-medium text-white group-hover:text-emerald-300">Cadastrar Professor</span>
+                                        <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Cadastro</span>
+                                    </div>
+                                    <p class="text-xs text-slate-400 mt-1">Cadastro de dados pessoais, documentos e graduação do docente.</p>
+                                    <span class="inline-block mt-1.5 text-[11px] font-mono text-slate-500 group-hover:text-slate-300">/professores/criar</span>
+                                </a>
+                            </li>
                         </ul>
                     </div>
 
-                    <div>
-                        <h3 class="font-semibold text-slate-200 mb-1.5">Cursos e Disciplinas</h3>
-                        <ul class="space-y-1.5 text-slate-300">
-                            <li><a th:href="@{/cursos/listar}" class="hover:text-white hover:underline underline-offset-4">Listar e filtrar cursos</a></li>
-                            <li><a th:href="@{/cursos/criar}" class="hover:text-white hover:underline underline-offset-4">Cadastrar novo curso</a></li>
-                            <li><a th:href="@{/disciplinas/listar}" class="hover:text-white hover:underline underline-offset-4">Listar e filtrar disciplinas</a></li>
-                            <li><a th:href="@{/disciplinas/criar}" class="hover:text-white hover:underline underline-offset-4">Cadastrar nova disciplina</a></li>
+                    <!-- Módulo: Cursos -->
+                    <div class="sitemap-modulo space-y-2.5">
+                        <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-200">
+                            <i class="ph ph-graduation-cap text-blue-400 text-sm"></i>
+                            <span>Módulo: Cursos</span>
+                        </div>
+                        <ul class="border-l-2 border-[#3e4656] pl-4 space-y-2">
+                            <li class="sitemap-item" data-search="cursos listar pesquisar carga horaria">
+                                <a th:href="@{/cursos/listar}" class="group block p-3 rounded-md bg-[#1e232a] hover:bg-[#2a303c] border border-[#3e4656]/80 hover:border-blue-500/50 transition-colors">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-sm font-medium text-white group-hover:text-blue-300">Lista de Cursos</span>
+                                        <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-500/15 text-blue-300 border border-blue-500/30">Listagem</span>
+                                    </div>
+                                    <p class="text-xs text-slate-400 mt-1">Busca por nome/descrição, filtro de carga horária e autocomplete.</p>
+                                    <span class="inline-block mt-1.5 text-[11px] font-mono text-slate-500 group-hover:text-slate-300">/cursos/listar</span>
+                                </a>
+                            </li>
+                            <li class="sitemap-item" data-search="cursos criar cadastrar novo">
+                                <a th:href="@{/cursos/criar}" class="group block p-3 rounded-md bg-[#1e232a] hover:bg-[#2a303c] border border-[#3e4656]/80 hover:border-emerald-500/50 transition-colors">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-sm font-medium text-white group-hover:text-emerald-300">Cadastrar Curso</span>
+                                        <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Cadastro</span>
+                                    </div>
+                                    <p class="text-xs text-slate-400 mt-1">Inclusão de novo curso com descrição e carga horária total.</p>
+                                    <span class="inline-block mt-1.5 text-[11px] font-mono text-slate-500 group-hover:text-slate-300">/cursos/criar</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Módulo: Disciplinas -->
+                    <div class="sitemap-modulo space-y-2.5">
+                        <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-200">
+                            <i class="ph ph-books text-blue-400 text-sm"></i>
+                            <span>Módulo: Disciplinas</span>
+                        </div>
+                        <ul class="border-l-2 border-[#3e4656] pl-4 space-y-2">
+                            <li class="sitemap-item" data-search="disciplinas listar pesquisar sigla curso professor carga">
+                                <a th:href="@{/disciplinas/listar}" class="group block p-3 rounded-md bg-[#1e232a] hover:bg-[#2a303c] border border-[#3e4656]/80 hover:border-blue-500/50 transition-colors">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-sm font-medium text-white group-hover:text-blue-300">Lista de Disciplinas</span>
+                                        <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-500/15 text-blue-300 border border-blue-500/30">Listagem</span>
+                                    </div>
+                                    <p class="text-xs text-slate-400 mt-1">Busca por nome/sigla e filtros por curso, professor e carga horária.</p>
+                                    <span class="inline-block mt-1.5 text-[11px] font-mono text-slate-500 group-hover:text-slate-300">/disciplinas/listar</span>
+                                </a>
+                            </li>
+                            <li class="sitemap-item" data-search="disciplinas criar cadastrar nova">
+                                <a th:href="@{/disciplinas/criar}" class="group block p-3 rounded-md bg-[#1e232a] hover:bg-[#2a303c] border border-[#3e4656]/80 hover:border-emerald-500/50 transition-colors">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-sm font-medium text-white group-hover:text-emerald-300">Cadastrar Disciplina</span>
+                                        <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Cadastro</span>
+                                    </div>
+                                    <p class="text-xs text-slate-400 mt-1">Registro de disciplina vinculando curso e professor responsável.</p>
+                                    <span class="inline-block mt-1.5 text-[11px] font-mono text-slate-500 group-hover:text-slate-300">/disciplinas/criar</span>
+                                </a>
+                            </li>
                         </ul>
                     </div>
                 </div>
             </section>
 
-            <!-- Catálogo e Pedidos -->
-            <section class="bg-[#242933] border border-[#3e4656] rounded-lg p-6 space-y-5 shadow-sm">
-                <div class="flex items-center gap-2.5 border-b border-[#3e4656] pb-3">
-                    <i class="ph ph-shopping-cart text-lg text-emerald-400"></i>
-                    <h2 class="text-base font-semibold text-white">Catálogo e Pedidos</h2>
-                </div>
+            <!-- SEÇÃO 02: CATÁLOGO E PEDIDOS -->
+            <section class="sitemap-secao bg-[#242933] border border-[#3e4656] rounded-lg overflow-hidden">
+                <header class="px-6 py-4 bg-[#1e232a]/60 border-b border-[#3e4656] flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <span class="text-xs font-mono text-emerald-400 font-semibold">02</span>
+                        <div>
+                            <h2 class="text-base font-semibold text-white">Catálogo e Pedidos</h2>
+                            <p class="text-[11px] text-slate-400">Loja virtual de produtos e carrinho de pedidos</p>
+                        </div>
+                    </div>
+                    <span class="text-[11px] font-mono text-slate-400">2 módulos · 4 páginas</span>
+                </header>
 
-                <div class="space-y-4 text-xs">
-                    <div>
-                        <h3 class="font-semibold text-slate-200 mb-1.5">Produtos</h3>
-                        <ul class="space-y-1.5 text-slate-300">
-                            <li><a th:href="@{/produtos/listar}" class="hover:text-white hover:underline underline-offset-4">Catálogo com pesquisa, filtros e autocomplete</a></li>
-                            <li><a th:href="@{/produtos/criar}" class="hover:text-white hover:underline underline-offset-4">Cadastrar novo produto</a></li>
+                <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Módulo: Produtos -->
+                    <div class="sitemap-modulo space-y-2.5">
+                        <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-200">
+                            <i class="ph ph-package text-emerald-400 text-sm"></i>
+                            <span>Módulo: Produtos</span>
+                        </div>
+                        <ul class="border-l-2 border-[#3e4656] pl-4 space-y-2">
+                            <li class="sitemap-item" data-search="produtos listar catalogo pesquisa marca preco autocomplete sugestoes">
+                                <a th:href="@{/produtos/listar}" class="group block p-3 rounded-md bg-[#1e232a] hover:bg-[#2a303c] border border-[#3e4656]/80 hover:border-blue-500/50 transition-colors">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-sm font-medium text-white group-hover:text-blue-300">Catálogo de Produtos</span>
+                                        <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-500/15 text-blue-300 border border-blue-500/30">Listagem</span>
+                                    </div>
+                                    <p class="text-xs text-slate-400 mt-1">Pesquisa textual, filtro por marca/preço e sugestões em tempo real.</p>
+                                    <span class="inline-block mt-1.5 text-[11px] font-mono text-slate-500 group-hover:text-slate-300">/produtos/listar</span>
+                                </a>
+                            </li>
+                            <li class="sitemap-item" data-search="produtos criar cadastrar novo imagem preco">
+                                <a th:href="@{/produtos/criar}" class="group block p-3 rounded-md bg-[#1e232a] hover:bg-[#2a303c] border border-[#3e4656]/80 hover:border-emerald-500/50 transition-colors">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-sm font-medium text-white group-hover:text-emerald-300">Cadastrar Produto</span>
+                                        <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Cadastro</span>
+                                    </div>
+                                    <p class="text-xs text-slate-400 mt-1">Adição de item com marca, modelo, valor formatado e imagem.</p>
+                                    <span class="inline-block mt-1.5 text-[11px] font-mono text-slate-500 group-hover:text-slate-300">/produtos/criar</span>
+                                </a>
+                            </li>
                         </ul>
                     </div>
 
-                    <div>
-                        <h3 class="font-semibold text-slate-200 mb-1.5">Pedidos (Carrinho)</h3>
-                        <ul class="space-y-1.5 text-slate-300">
-                            <li><a th:href="@{/pedidos/listar}" class="hover:text-white hover:underline underline-offset-4">Consultar e filtrar pedidos</a></li>
-                            <li><a th:href="@{/pedidos/criar}" class="hover:text-white hover:underline underline-offset-4">Registrar novo pedido</a></li>
+                    <!-- Módulo: Pedidos -->
+                    <div class="sitemap-modulo space-y-2.5">
+                        <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-200">
+                            <i class="ph ph-shopping-cart text-emerald-400 text-sm"></i>
+                            <span>Módulo: Pedidos</span>
+                        </div>
+                        <ul class="border-l-2 border-[#3e4656] pl-4 space-y-2">
+                            <li class="sitemap-item" data-search="pedidos listar consultar aluno periodo data valor">
+                                <a th:href="@{/pedidos/listar}" class="group block p-3 rounded-md bg-[#1e232a] hover:bg-[#2a303c] border border-[#3e4656]/80 hover:border-blue-500/50 transition-colors">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-sm font-medium text-white group-hover:text-blue-300">Lista de Pedidos</span>
+                                        <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-500/15 text-blue-300 border border-blue-500/30">Listagem</span>
+                                    </div>
+                                    <p class="text-xs text-slate-400 mt-1">Busca por aluno/CPF e filtros por intervalo de datas e valor total.</p>
+                                    <span class="inline-block mt-1.5 text-[11px] font-mono text-slate-500 group-hover:text-slate-300">/pedidos/listar</span>
+                                </a>
+                            </li>
+                            <li class="sitemap-item" data-search="pedidos criar carrinho itens comprar">
+                                <a th:href="@{/pedidos/criar}" class="group block p-3 rounded-md bg-[#1e232a] hover:bg-[#2a303c] border border-[#3e4656]/80 hover:border-emerald-500/50 transition-colors">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-sm font-medium text-white group-hover:text-emerald-300">Novo Pedido (Carrinho)</span>
+                                        <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Cadastro</span>
+                                    </div>
+                                    <p class="text-xs text-slate-400 mt-1">Seleção de produtos, quantidades, subtotais e fechamento do pedido.</p>
+                                    <span class="inline-block mt-1.5 text-[11px] font-mono text-slate-500 group-hover:text-slate-300">/pedidos/criar</span>
+                                </a>
+                            </li>
                         </ul>
                     </div>
                 </div>
             </section>
 
-            <!-- Relatórios e Portal -->
-            <section class="bg-[#242933] border border-[#3e4656] rounded-lg p-6 space-y-5 shadow-sm">
-                <div class="flex items-center gap-2.5 border-b border-[#3e4656] pb-3">
-                    <i class="ph ph-compass text-lg text-slate-300"></i>
-                    <h2 class="text-base font-semibold text-white">Relatórios e Portal</h2>
-                </div>
-
-                <div class="space-y-4 text-xs">
-                    <div>
-                        <h3 class="font-semibold text-slate-200 mb-1.5">Navegação Geral</h3>
-                        <ul class="space-y-1.5 text-slate-300">
-                            <li><a th:href="@{/novosiga}" class="hover:text-white hover:underline underline-offset-4">Página inicial do Portal</a></li>
-                            <li><a th:href="@{/relatorios/alunos}" class="hover:text-white hover:underline underline-offset-4">Relatório de alunos (HTML / PDF)</a></li>
-                            <li><a th:href="@{/sitemap.xml}" target="_blank" rel="noopener noreferrer" class="hover:text-white hover:underline underline-offset-4">Sitemap XML (motores de busca)</a></li>
-                        </ul>
+            <!-- SEÇÃO 03: RELATÓRIOS, PORTAL E INDEXAÇÃO -->
+            <section class="sitemap-secao bg-[#242933] border border-[#3e4656] rounded-lg overflow-hidden">
+                <header class="px-6 py-4 bg-[#1e232a]/60 border-b border-[#3e4656] flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <span class="text-xs font-mono text-amber-400 font-semibold">03</span>
+                        <div>
+                            <h2 class="text-base font-semibold text-white">Portal, Relatórios e Indexação</h2>
+                            <p class="text-[11px] text-slate-400">Páginas institucionais, exportação PDF e feed XML</p>
+                        </div>
                     </div>
+                    <span class="text-[11px] font-mono text-slate-400">4 páginas</span>
+                </header>
+
+                <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <a th:href="@{/novosiga}" class="sitemap-item group block p-3 rounded-md bg-[#1e232a] hover:bg-[#2a303c] border border-[#3e4656]/80 hover:border-slate-400/50 transition-colors"
+                       data-search="inicio home portal novosiga fatec">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-sm font-medium text-white group-hover:text-blue-300">Página Inicial</span>
+                            <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-700/60 text-slate-200 border border-slate-600">Portal</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-1">Apresentação institucional do Novo SIGA / FATEC Jales.</p>
+                        <span class="inline-block mt-1.5 text-[11px] font-mono text-slate-500">/novosiga</span>
+                    </a>
+
+                    <a th:href="@{/relatorios/alunos}" class="sitemap-item group block p-3 rounded-md bg-[#1e232a] hover:bg-[#2a303c] border border-[#3e4656]/80 hover:border-amber-500/50 transition-colors"
+                       data-search="relatorios alunos pdf exportar documento">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-sm font-medium text-white group-hover:text-amber-300">Relatório de Alunos</span>
+                            <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">Relatório</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-1">Visualização consolidada com opção de exportação em PDF.</p>
+                        <span class="inline-block mt-1.5 text-[11px] font-mono text-slate-500">/relatorios/alunos</span>
+                    </a>
+
+                    <a th:href="@{/sitemap.xml}" target="_blank" rel="noopener noreferrer"
+                       class="sitemap-item group block p-3 rounded-md bg-[#1e232a] hover:bg-[#2a303c] border border-[#3e4656]/80 hover:border-amber-500/50 transition-colors"
+                       data-search="sitemap xml seo buscadores indexacao google">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-sm font-medium text-white group-hover:text-amber-300">Sitemap XML (Buscadores)</span>
+                            <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">XML</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-1">Feed estruturado no protocolo Sitemaps 0.9 para indexação automática.</p>
+                        <span class="inline-block mt-1.5 text-[11px] font-mono text-slate-500">/sitemap.xml</span>
+                    </a>
+
+                    <a th:href="@{/login}" class="sitemap-item group block p-3 rounded-md bg-[#1e232a] hover:bg-[#2a303c] border border-[#3e4656]/80 hover:border-slate-400/50 transition-colors"
+                       data-search="login acesso autenticacao usuario senha">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-sm font-medium text-white group-hover:text-blue-300">Tela de Login</span>
+                            <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-700/60 text-slate-200 border border-slate-600">Acesso</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-1">Autenticação protegida com Spring Security e senha BCrypt.</p>
+                        <span class="inline-block mt-1.5 text-[11px] font-mono text-slate-500">/login</span>
+                    </a>
                 </div>
             </section>
         </div>
+
+        <!-- Aviso se filtro rápido não encontrar nenhuma página -->
+        <div id="sitemap-vazio" class="hidden mt-6 py-12 text-center border border-[#3e4656] border-dashed rounded-sm bg-[#2a303c]/40">
+            <p class="text-sm text-white font-medium">Nenhuma página corresponde ao termo informado.</p>
+            <p class="text-xs text-slate-400 mt-1">Tente buscar por "produtos", "alunos", "criar" ou "xml".</p>
+        </div>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                const input = document.getElementById('filtro-sitemap');
+                const secoes = document.querySelectorAll('.sitemap-secao');
+                const vazio = document.getElementById('sitemap-vazio');
+                if (!input) return;
+
+                input.addEventListener('input', function () {
+                    const termo = input.value.trim().toLowerCase();
+                    let totalVisiveis = 0;
+
+                    secoes.forEach((secao) => {
+                        let visiveisSecao = 0;
+
+                        secao.querySelectorAll('.sitemap-modulo').forEach((modulo) => {
+                            let visiveisModulo = 0;
+                            modulo.querySelectorAll('.sitemap-item').forEach((item) => {
+                                const texto = (item.textContent + ' ' + (item.dataset.search || '')).toLowerCase();
+                                const match = !termo || texto.includes(termo);
+                                item.classList.toggle('hidden', !match);
+                                if (match) visiveisModulo++;
+                            });
+                            modulo.classList.toggle('hidden', visiveisModulo === 0);
+                            visiveisSecao += visiveisModulo;
+                        });
+
+                        secao.querySelectorAll(':scope > div > .sitemap-item').forEach((item) => {
+                            const texto = (item.textContent + ' ' + (item.dataset.search || '')).toLowerCase();
+                            const match = !termo || texto.includes(termo);
+                            item.classList.toggle('hidden', !match);
+                            if (match) visiveisSecao++;
+                        });
+
+                        secao.classList.toggle('hidden', visiveisSecao === 0);
+                        totalVisiveis += visiveisSecao;
+                    });
+
+                    if (vazio) vazio.classList.toggle('hidden', totalVisiveis > 0);
+                });
+            });
+        </script>
     </div>
 </body>
 </html>
