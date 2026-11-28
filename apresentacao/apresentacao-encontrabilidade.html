@@ -481,7 +481,7 @@
         <!-- 01: CAPA -->
         <section class="slide active">
             <div class="topbar">
-                <span class="topbar-num">01 / 09</span>
+                <span class="topbar-num">01 / 08</span>
                 <span>FATEC Jales · Tecnologia em Sistemas para Internet</span>
             </div>
             <div class="content">
@@ -506,74 +506,45 @@
             </div>
         </section>
 
-        <!-- 02: APRESENTAÇÃO DO PROJETO -->
+        <!-- 02: PROJETO + RECURSOS SELECIONADOS E JUSTIFICATIVA -->
         <section class="slide">
             <div class="topbar">
-                <span class="topbar-num">02 / 09</span>
-                <span>1. Apresentação do Projeto</span>
+                <span class="topbar-num">02 / 08</span>
+                <span>1. Projeto &amp; 2. Recursos Selecionados</span>
             </div>
             <div class="content">
-                <h2>Um portal acadêmico com catálogo de produtos, mas sem busca</h2>
-                <div class="split">
-                    <div>
-                        <h3>Finalidade do Novo SIGA</h3>
-                        <p>
-                            Sistema Web em Spring Boot e PostgreSQL que centraliza cadastros acadêmicos (alunos, cursos, professores, disciplinas) e um módulo comercial com <strong>Produtos</strong> e <strong>Pedidos</strong> em formato de carrinho de compras.
-                        </p>
-                    </div>
-                    <div class="col-rule">
-                        <h3>Problema original</h3>
-                        <ul class="plain">
-                            <li>A rota <code>GET /produtos/listar</code> executava apenas <code>findAll()</code>.</li>
-                            <li>Não havia busca por palavra-chave na listagem.</li>
-                            <li>Marca e preço existiam no banco, mas não podiam ser filtrados.</li>
-                            <li>Localizar itens exigia leitura manual de toda a tabela.</li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-            <div class="foot">
-                <span>Novo SIGA</span>
-                <span>Módulo de Produtos</span>
-            </div>
-        </section>
-
-        <!-- 03: RECURSOS ESCOLHIDOS -->
-        <section class="slide">
-            <div class="topbar">
-                <span class="topbar-num">03 / 09</span>
-                <span>2. Recursos Escolhidos</span>
-            </div>
-            <div class="content">
-                <h2>Três recursos integrados, sem alterar o banco de dados</h2>
+                <h2>Recursos selecionados e por que foram escolhidos</h2>
+                <p style="max-width: 78ch;">
+                    O <strong>Novo SIGA</strong> gerencia dados acadêmicos e um módulo comercial de Produtos e Pedidos, mas <code>/produtos/listar</code> executava apenas <code>findAll()</code>. Selecionamos 3 recursos que aproveitam <code>descricao</code>, <code>marca</code>, <code>modelo</code> e <code>valor</code> já existentes no PostgreSQL:
+                </p>
                 <div class="num-list">
                     <div class="num-row">
                         <span class="num-idx">01</span>
                         <span class="num-title">Campo de pesquisa</span>
-                        <span class="num-desc">Busca textual case-insensitive simultânea em <code>descricao</code>, <code>marca</code> e <code>modelo</code>, mantendo a URL compartilhável.</span>
+                        <span class="num-desc"><strong>Por quê:</strong> elimina a varredura manual na tabela permitindo busca case-insensitive simultânea em <code>descricao</code>, <code>marca</code> e <code>modelo</code>.</span>
                     </div>
                     <div class="num-row">
                         <span class="num-idx">02</span>
                         <span class="num-title">Filtros de pesquisa</span>
-                        <span class="num-desc">Refinamento cumulativo por <code>marca</code> (opções distintas do banco) e faixa de preço (<code>minPreco</code> e <code>maxPreco</code>).</span>
+                        <span class="num-desc"><strong>Por quê:</strong> atende navegação exploratória por orçamento e fabricante usando <code>marca</code> dinâmica e faixa de <code>valor</code> (<code>minPreco</code>/<code>maxPreco</code>).</span>
                     </div>
                     <div class="num-row">
                         <span class="num-idx">03</span>
                         <span class="num-title">Sugestões de busca</span>
-                        <span class="num-desc">Autocomplete assíncrono em JSON a partir de 2 caracteres, exibindo miniatura, marca/modelo e preço antes da submissão.</span>
+                        <span class="num-desc"><strong>Por quê:</strong> antecipa resultados em tempo real (autocomplete JSON a partir de 2 letras), reduzindo erros de digitação e tempo de busca.</span>
                     </div>
                 </div>
             </div>
             <div class="foot">
                 <span>Supera o mínimo de 2 recursos exigidos</span>
-                <span>Busca direta + exploratória + assistida</span>
+                <span>Busca direta + exploratória + assistida · Zero migração de banco</span>
             </div>
         </section>
 
-        <!-- 04: PRIMEIRO RECURSO (PESQUISA + FILTROS) -->
+        <!-- 03: PRIMEIRO RECURSO (PESQUISA + FILTROS) -->
         <section class="slide">
             <div class="topbar">
-                <span class="topbar-num">04 / 09</span>
+                <span class="topbar-num">03 / 08</span>
                 <span>3. Campo de Pesquisa e Filtros Dinâmicos</span>
             </div>
             <div class="content">
@@ -624,10 +595,10 @@
             </div>
         </section>
 
-        <!-- 05: SEGUNDO RECURSO (SUGESTÕES DE BUSCA) -->
+        <!-- 04: SEGUNDO RECURSO (SUGESTÕES DE BUSCA) -->
         <section class="slide">
             <div class="topbar">
-                <span class="topbar-num">05 / 09</span>
+                <span class="topbar-num">04 / 08</span>
                 <span>4. Sugestões de Busca (Autocomplete)</span>
             </div>
             <div class="content">
@@ -672,10 +643,10 @@ List&lt;ProdutoSugestaoDTO&gt; buscarSugestoes(
             </div>
         </section>
 
-        <!-- 06: FLUXO E ROTEIRO DE DEMO -->
+        <!-- 05: FLUXO E ROTEIRO DE DEMO -->
         <section class="slide">
             <div class="topbar">
-                <span class="topbar-num">06 / 09</span>
+                <span class="topbar-num">05 / 08</span>
                 <span>Arquitetura &amp; Demonstração ao Vivo</span>
             </div>
             <div class="content">
@@ -715,10 +686,10 @@ List&lt;ProdutoSugestaoDTO&gt; buscarSugestoes(
             </div>
         </section>
 
-        <!-- 07: TECNOLOGIAS UTILIZADAS -->
+        <!-- 06: TECNOLOGIAS UTILIZADAS -->
         <section class="slide">
             <div class="topbar">
-                <span class="topbar-num">07 / 09</span>
+                <span class="topbar-num">06 / 08</span>
                 <span>5. Tecnologias Utilizadas</span>
             </div>
             <div class="content">
@@ -762,10 +733,10 @@ List&lt;ProdutoSugestaoDTO&gt; buscarSugestoes(
             </div>
         </section>
 
-        <!-- 08: RESULTADOS -->
+        <!-- 07: RESULTADOS -->
         <section class="slide">
             <div class="topbar">
-                <span class="topbar-num">08 / 09</span>
+                <span class="topbar-num">07 / 08</span>
                 <span>6. Resultados</span>
             </div>
             <div class="content">
@@ -822,10 +793,10 @@ List&lt;ProdutoSugestaoDTO&gt; buscarSugestoes(
             </div>
         </section>
 
-        <!-- 09: CONSIDERAÇÕES FINAIS -->
+        <!-- 08: CONSIDERAÇÕES FINAIS -->
         <section class="slide">
             <div class="topbar">
-                <span class="topbar-num">09 / 09</span>
+                <span class="topbar-num">08 / 08</span>
                 <span>7. Considerações Finais</span>
             </div>
             <div class="content">
@@ -858,7 +829,7 @@ List&lt;ProdutoSugestaoDTO&gt; buscarSugestoes(
 
     <div class="nav-controls">
         <button class="nav-btn" onclick="prevSlide()" title="Anterior">&larr;</button>
-        <span class="slide-counter"><span id="current">1</span>/<span id="total">9</span></span>
+        <span class="slide-counter"><span id="current">1</span>/<span id="total">8</span></span>
         <button class="nav-btn" onclick="nextSlide()" title="Próximo">&rarr;</button>
         <button class="pdf-btn" onclick="window.print()">PDF</button>
     </div>
