@@ -65,7 +65,7 @@
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            padding: 52px 72px 44px;
+            padding: 40px 68px 36px;
             background: var(--surface);
             opacity: 0;
             visibility: hidden;
@@ -84,7 +84,7 @@
             align-items: baseline;
             font-size: 12px;
             color: var(--ink-3);
-            padding-bottom: 14px;
+            padding-bottom: 12px;
             border-bottom: 1px solid var(--line);
             flex-shrink: 0;
         }
@@ -99,7 +99,8 @@
             display: flex;
             flex-direction: column;
             justify-content: center;
-            gap: 28px;
+            gap: 20px;
+            padding: 20px 0;
             min-height: 0;
         }
 
@@ -108,7 +109,7 @@
             justify-content: space-between;
             font-size: 11px;
             color: var(--ink-3);
-            padding-top: 14px;
+            padding-top: 12px;
             border-top: 1px solid var(--line);
             flex-shrink: 0;
         }
@@ -123,12 +124,12 @@
         }
 
         h2 {
-            font-size: clamp(24px, 2.5vw, 34px);
+            font-size: clamp(24px, 2.4vw, 32px);
             font-weight: 600;
             line-height: 1.18;
             letter-spacing: -0.025em;
             color: var(--ink);
-            max-width: 28ch;
+            max-width: 36ch;
         }
 
         h3 {
@@ -273,10 +274,10 @@
         pre {
             background: var(--code-bg);
             border-left: 2px solid var(--accent);
-            padding: 16px 18px;
+            padding: 14px 16px;
             font-family: var(--font-mono);
-            font-size: 11.5px;
-            line-height: 1.55;
+            font-size: 11px;
+            line-height: 1.48;
             color: var(--ink);
             white-space: pre-wrap;
             overflow: hidden;
@@ -589,7 +590,7 @@
                     </div>
                     <pre><code><span class="cmt">// ProdutoService.java</span>
 <span class="kw">public</span> List&lt;Produto&gt; buscarComFiltros(
-    String termo, String marca, BigDecimal minPreco, BigDecimal maxPreco) {
+    String termo, String marca, BigDecimal min, BigDecimal max) {
   <span class="kw">if</span> (min != <span class="kw">null</span> &amp;&amp; max != <span class="kw">null</span> &amp;&amp; min.compareTo(max) &gt; 0) {
     BigDecimal tmp = min; min = max; max = tmp;
   }
@@ -603,12 +604,12 @@
         cb.like(cb.lower(root.get("modelo")), like)));
     }
     <span class="kw">if</span> (marca != <span class="kw">null</span> &amp;&amp; !marca.isBlank())
-      p.add(cb.equal(cb.lower(root.get("marca")), marca.trim().toLowerCase()));
-    <span class="kw">if</span> (minEfetivo != <span class="kw">null</span>) p.add(cb.greaterThanOrEqualTo(root.get("valor"), minEfetivo));
-    <span class="kw">if</span> (maxEfetivo != <span class="kw">null</span>) p.add(cb.lessThanOrEqualTo(root.get("valor"), maxEfetivo));
+      p.add(cb.equal(cb.lower(root.get("marca")), marca.toLowerCase()));
+    <span class="kw">if</span> (min != <span class="kw">null</span>) p.add(cb.ge(root.get("valor"), min));
+    <span class="kw">if</span> (max != <span class="kw">null</span>) p.add(cb.le(root.get("valor"), max));
     <span class="kw">return</span> cb.and(p.toArray(Predicate[]::<span class="kw">new</span>));
   };
-  <span class="kw">return</span> produtoRepository.findAll(spec, Sort.by("descricao").ascending());
+  <span class="kw">return</span> repo.findAll(spec, Sort.by("descricao").ascending());
 }</code></pre>
                 </div>
             </div>
