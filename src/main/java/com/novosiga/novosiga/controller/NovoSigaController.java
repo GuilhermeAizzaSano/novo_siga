@@ -41,6 +41,11 @@ public class NovoSigaController {
         return "novosiga/index";
     }
 
+    @GetMapping("/login")
+    public String login() {
+        return "auth/login";
+    }
+
     @GetMapping("/sitemap")
     public String sitemap() {
         return "novosiga/sitemap";

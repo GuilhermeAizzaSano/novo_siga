@@ -115,17 +115,25 @@
             </a>
         </div>
 
-        <!-- Footer da Sidebar / Perfil do Usuário -->
-        <div class="shrink-0 p-2 border-t border-[#3e4656] bg-[#20252e]">
+        <!-- Footer da Sidebar / Perfil do Usuário e Logout -->
+        <div class="shrink-0 p-2 border-t border-[#3e4656] bg-[#20252e] space-y-1.5">
             <div class="flex items-center gap-2.5 px-1 py-1 rounded-md">
                 <div class="w-7 h-7 rounded-full bg-slate-700 text-slate-200 font-semibold text-xs flex items-center justify-center shrink-0">
                     AD
                 </div>
                 <div class="flex flex-col min-w-0 opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap">
                     <span class="text-xs font-medium text-slate-200 truncate">Administrador</span>
-                    <span class="text-[10px] text-slate-400 truncate">admin@novosiga.edu</span>
+                    <span class="text-[10px] text-slate-400 truncate">admin</span>
                 </div>
             </div>
+            <form th:action="@{/logout}" method="post">
+                <button type="submit"
+                        title="Sair do sistema"
+                        class="w-full flex items-center h-8 px-2 rounded-md text-rose-300 hover:bg-rose-950/50 hover:text-rose-200 transition-colors gap-3 cursor-pointer">
+                    <i class="ph ph-sign-out text-base shrink-0"></i>
+                    <span class="text-xs font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap">Sair</span>
+                </button>
+            </form>
         </div>
     </aside>
 

@@ -160,6 +160,12 @@ No diretório raiz do projeto, execute via Maven Wrapper:
   ```
 
 ### Passo 3: Acessar no navegador
+Ao iniciar o sistema pela primeira vez, um usuário administrador padrão é criado automaticamente no PostgreSQL (com senha criptografada via BCrypt):
+- **Login:** `admin`
+- **Senha:** `admin`
+
+Principais rotas:
+- **Tela de Login:** `http://localhost:8080/login`
 - **Portal inicial:** `http://localhost:8080/novosiga`
 - **Catálogo de Produtos (com Pesquisa, Filtros e Sugestões):** `http://localhost:8080/produtos/listar`
 - **Cadastro de Produtos:** `http://localhost:8080/produtos/criar`
