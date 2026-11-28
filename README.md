@@ -18,9 +18,10 @@ Para a **Avaliação Final de Projeto de Encontrabilidade**, o módulo de **Prod
 
 ---
 
-## 2. Integrante
+## 2. Integrantes da Equipe
 
 - **Guilherme Aizza Sano**
+- **Arthur Valerio Prado**
 - **Repositório:** https://github.com/GuilhermeAizzaSano/novo_siga
 
 ---
