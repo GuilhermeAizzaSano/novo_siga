@@ -274,10 +274,10 @@
         pre {
             background: var(--code-bg);
             border-left: 2px solid var(--accent);
-            padding: 14px 16px;
+            padding: 12px 15px;
             font-family: var(--font-mono);
-            font-size: 11px;
-            line-height: 1.48;
+            font-size: 10.3px;
+            line-height: 1.42;
             color: var(--ink);
             white-space: pre-wrap;
             overflow: hidden;
@@ -588,14 +588,17 @@
                             <li><code>GET /produtos/listar</code> preserva estado dos inputs e exibe botão <strong>Limpar</strong>.</li>
                         </ul>
                     </div>
-                    <pre><code><span class="cmt">// ProdutoService.java</span>
+                    <pre><code><span class="cmt">// ProdutoService.java — Busca dinâmica com filtros opcionais</span>
 <span class="kw">public</span> List&lt;Produto&gt; buscarComFiltros(
     String termo, String marca, BigDecimal min, BigDecimal max) {
+  <span class="cmt">// Corrige faixa caso usuário informe mínimo maior que máximo</span>
   <span class="kw">if</span> (min != <span class="kw">null</span> &amp;&amp; max != <span class="kw">null</span> &amp;&amp; min.compareTo(max) &gt; 0) {
     BigDecimal tmp = min; min = max; max = tmp;
   }
+  <span class="cmt">// Monta cláusulas WHERE apenas para os filtros preenchidos</span>
   Specification&lt;Produto&gt; spec = (root, query, cb) -&gt; {
     List&lt;Predicate&gt; p = <span class="kw">new</span> ArrayList&lt;&gt;();
+    <span class="cmt">// Pesquisa textual case-insensitive em 3 colunas</span>
     <span class="kw">if</span> (termo != <span class="kw">null</span> &amp;&amp; !termo.isBlank()) {
       String like = "%" + termo.trim().toLowerCase() + "%";
       p.add(cb.or(
@@ -603,12 +606,14 @@
         cb.like(cb.lower(root.get("marca")), like),
         cb.like(cb.lower(root.get("modelo")), like)));
     }
+    <span class="cmt">// Filtro exato por marca e intervalo de preço (mín/máx)</span>
     <span class="kw">if</span> (marca != <span class="kw">null</span> &amp;&amp; !marca.isBlank())
       p.add(cb.equal(cb.lower(root.get("marca")), marca.toLowerCase()));
     <span class="kw">if</span> (min != <span class="kw">null</span>) p.add(cb.ge(root.get("valor"), min));
     <span class="kw">if</span> (max != <span class="kw">null</span>) p.add(cb.le(root.get("valor"), max));
     <span class="kw">return</span> cb.and(p.toArray(Predicate[]::<span class="kw">new</span>));
   };
+  <span class="cmt">// Executa consulta dinâmica ordenada por descrição</span>
   <span class="kw">return</span> repo.findAll(spec, Sort.by("descricao").ascending());
 }</code></pre>
                 </div>
@@ -628,23 +633,26 @@
             <div class="content">
                 <h2>Endpoint JSON leve com projeção direta para Java record</h2>
                 <div class="split-60-40">
-                    <pre><code><span class="cmt">// ProdutoSugestaoDTO.java</span>
+                    <pre><code><span class="cmt">// ProdutoSugestaoDTO.java — Record leve sem trafegar bytes da foto</span>
 <span class="kw">public record</span> ProdutoSugestaoDTO(
   Integer idProduto, String descricao, String marca,
   String modelo, BigDecimal valor, <span class="kw">boolean</span> temImagem
 ) {}
 
-<span class="cmt">// ProdutoRepository.java</span>
+<span class="cmt">// ProdutoRepository.java — Projeção JPQL direto para o DTO</span>
 @Query("""
   SELECT new com.novosiga.novosiga.dto.ProdutoSugestaoDTO(
     p.idProduto, p.descricao, p.marca, p.modelo, p.valor,
+    <span class="cmt">-- Retorna apenas booleano indicando se existe imagem</span>
     CASE WHEN p.imagem IS NOT NULL THEN true ELSE false END)
   FROM Produto p
+  <span class="cmt">-- Busca parcial case-insensitive em 3 campos</span>
   WHERE LOWER(p.descricao) LIKE :padrao
      OR LOWER(p.marca) LIKE :padrao
      OR LOWER(p.modelo) LIKE :padrao
   ORDER BY p.descricao ASC
 """)
+<span class="cmt">// Pageable recebe PageRequest.of(0, 5) para limitar a 5 sugestões</span>
 List&lt;ProdutoSugestaoDTO&gt; buscarSugestoes(
   @Param("padrao") String padrao, Pageable pageable);</code></pre>
                     <div>
