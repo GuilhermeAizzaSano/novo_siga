@@ -5,131 +5,206 @@
     <title th:text="${aluno.idAluno != null ? 'Editar Aluno | Novo SIGA' : 'Cadastrar Aluno | Novo SIGA'}">Cadastrar Aluno | Novo SIGA</title>
 </head>
 <body>
-    <div th:fragment="content">
-        <div>
-            <p><a th:href="@{/alunos/listar}">&larr; Voltar para a lista</a></p>
-            <h1 th:text="${aluno.idAluno != null ? 'Editar Aluno' : 'Cadastrar Aluno'}">Cadastrar Aluno</h1>
+    <div th:fragment="content" class="max-w-5xl">
+        <!-- Breadcrumb / Header Title -->
+        <div class="mb-8">
+            <a th:href="@{/alunos/listar}" class="text-sm text-slate-300 hover:text-white mb-3 inline-flex items-center gap-2">
+                <i class="ph ph-arrow-left"></i> Voltar para a lista
+            </a>
+            <h1 class="text-3xl md:text-4xl font-medium text-white tracking-tight" th:text="${aluno.idAluno != null ? 'Editar Aluno' : 'Cadastrar Aluno'}">Cadastrar Aluno</h1>
+            <p class="mt-2 text-sm text-slate-300" th:text="${aluno.idAluno != null ? 'Atualizar registro acadêmico existente na base de dados.' : 'Inserir novo registro acadêmico na base de dados.'}">Inserir novo registro acadêmico na base de dados.</p>
         </div>
 
-        <form th:action="@{/alunos/salvar}" th:object="${aluno}" method="post" enctype="multipart/form-data">
+        <form th:action="@{/alunos/salvar}" th:object="${aluno}" method="post" enctype="multipart/form-data" class="space-y-10">
+            <!-- Hidden ID field for update support -->
             <input type="hidden" name="idAluno" th:field="*{idAluno}">
+            
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                
+                <!-- Coluna Esquerda: Dados Pessoais e Endereço (8 colunas) -->
+                <div class="lg:col-span-8 space-y-10">
+                    <!-- Section 1: Dados Pessoais e Curso -->
+                    <section>
+                        <h2 class="text-lg font-medium text-white border-b border-[#3e4656] pb-3 mb-6">Dados Pessoais</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
+                            
+                            <div class="md:col-span-2 space-y-1.5">
+                                <label for="nomeAluno" class="block text-sm font-medium text-slate-200">Nome Completo</label>
+                                <input type="text" id="nomeAluno" th:field="*{nomeAluno}" maxlength="50" required
+                                       class="w-full px-3.5 py-2.5 bg-[#2a303c] border border-[#4d5669] rounded-sm text-sm text-white placeholder-slate-400 focus:outline-none focus:border-slate-300 focus:ring-1 focus:ring-slate-300 transition-colors">
+                            </div>
 
-            <fieldset>
-                <legend>Dados Pessoais</legend>
+                            <!-- Datalist com os cursos do model vinculado ao campo curso do aluno -->
+                            <div class="md:col-span-2 space-y-1.5">
+                                <label for="curso-input" class="block text-sm font-medium text-slate-200">Curso</label>
+                                <input type="text" id="curso-input" list="lista-cursos" placeholder="Digite ou selecione um curso..."
+                                       th:value="${aluno.curso != null} ? ${aluno.curso.nomeCurso} : ''"
+                                       class="w-full px-3.5 py-2.5 bg-[#2a303c] border border-[#4d5669] rounded-sm text-sm text-white placeholder-slate-400 focus:outline-none focus:border-slate-300 focus:ring-1 focus:ring-slate-300 transition-colors">
+                                <input type="hidden" id="curso" name="curso" th:value="${aluno.curso != null} ? ${aluno.curso.idCurso} : ''">
+                                <datalist id="lista-cursos">
+                                    <option th:each="c : ${cursos}"
+                                            th:data-id="${c.idCurso}"
+                                            th:value="${c.nomeCurso}">
+                                    </option>
+                                </datalist>
+                            </div>
 
-                <p>
-                    <label for="nomeAluno">Nome Completo:</label><br>
-                    <input type="text" id="nomeAluno" th:field="*{nomeAluno}" maxlength="50" required>
-                </p>
+                            <div class="space-y-1.5">
+                                <label for="cpfAluno" class="block text-sm font-medium text-slate-200">CPF</label>
+                                <input type="text" id="cpfAluno" th:field="*{cpfAluno}" maxlength="11" required
+                                       placeholder="Somente números"
+                                       class="w-full px-3.5 py-2.5 bg-[#2a303c] border border-[#4d5669] rounded-sm text-sm text-white placeholder-slate-400 focus:outline-none focus:border-slate-300 focus:ring-1 focus:ring-slate-300 transition-colors">
+                            </div>
 
-                <p>
-                    <label for="curso-input">Curso:</label><br>
-                    <input type="text" id="curso-input" list="lista-cursos" placeholder="Digite ou selecione um curso..."
-                           th:value="${aluno.curso != null} ? ${aluno.curso.nomeCurso} : ''">
-                    <input type="hidden" id="curso" name="curso" th:value="${aluno.curso != null} ? ${aluno.curso.idCurso} : ''">
-                    <datalist id="lista-cursos">
-                        <option th:each="c : ${cursos}"
-                                th:data-id="${c.idCurso}"
-                                th:value="${c.nomeCurso}">
-                        </option>
-                    </datalist>
-                </p>
+                            <div class="space-y-1.5">
+                                <label for="telefoneAluno" class="block text-sm font-medium text-slate-200">Telefone</label>
+                                <input type="text" id="telefoneAluno" th:field="*{telefoneAluno}" maxlength="11" required
+                                       placeholder="DDD + Número"
+                                       class="w-full px-3.5 py-2.5 bg-[#2a303c] border border-[#4d5669] rounded-sm text-sm text-white placeholder-slate-400 focus:outline-none focus:border-slate-300 focus:ring-1 focus:ring-slate-300 transition-colors">
+                            </div>
+                        </div>
+                    </section>
 
-                <p>
-                    <label for="cpfAluno">CPF:</label><br>
-                    <input type="text" id="cpfAluno" th:field="*{cpfAluno}" maxlength="11" required placeholder="Somente números">
-                </p>
+                    <!-- Section 2: Endereço -->
+                    <section>
+                        <h2 class="text-lg font-medium text-white border-b border-[#3e4656] pb-3 mb-6">Endereço</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-6 gap-x-6 gap-y-5">
+                            
+                            <!-- CEP com Botão de Consulta ViaCEP -->
+                            <div class="md:col-span-3 space-y-1.5">
+                                <label for="cepAluno" class="block text-sm font-medium text-slate-200">CEP</label>
+                                <div class="flex gap-2">
+                                    <input type="text" id="cepAluno" th:field="*{cepAluno}" maxlength="8" required
+                                           placeholder="8 dígitos (ex: 01001000)"
+                                           class="w-full px-3.5 py-2.5 bg-[#2a303c] border border-[#4d5669] rounded-sm text-sm text-white placeholder-slate-400 focus:outline-none focus:border-slate-300 focus:ring-1 focus:ring-slate-300 transition-colors font-mono">
+                                    <button type="button" id="btn-buscar-cep"
+                                            class="px-3.5 py-2.5 bg-[#373e4e] hover:bg-[#434b5e] active:scale-[0.98] border border-[#4d5669] text-white text-xs font-semibold rounded-sm whitespace-nowrap transition-all flex items-center gap-1.5 shrink-0 shadow-sm cursor-pointer">
+                                        <i class="ph ph-magnifying-glass text-sm"></i>
+                                        <span>Consultar CEP</span>
+                                    </button>
+                                </div>
+                                <span id="cep-feedback" class="block text-xs min-h-[1rem]"></span>
+                            </div>
 
-                <p>
-                    <label for="telefoneAluno">Telefone:</label><br>
-                    <input type="text" id="telefoneAluno" th:field="*{telefoneAluno}" maxlength="11" required placeholder="DDD + Número">
-                </p>
-            </fieldset>
+                            <div class="md:col-span-3 space-y-1.5">
+                                <label for="enderecoAluno" class="block text-sm font-medium text-slate-200">Logradouro / Número</label>
+                                <input type="text" id="enderecoAluno" th:field="*{enderecoAluno}" maxlength="40" required
+                                       placeholder="Rua, Avenida, Número..."
+                                       class="w-full px-3.5 py-2.5 bg-[#2a303c] border border-[#4d5669] rounded-sm text-sm text-white placeholder-slate-400 focus:outline-none focus:border-slate-300 focus:ring-1 focus:ring-slate-300 transition-colors">
+                            </div>
 
-            <fieldset>
-                <legend>Endereço</legend>
+                            <div class="md:col-span-2 space-y-1.5">
+                                <label for="bairroAluno" class="block text-sm font-medium text-slate-200">Bairro</label>
+                                <input type="text" id="bairroAluno" th:field="*{bairroAluno}" maxlength="40" required
+                                       class="w-full px-3.5 py-2.5 bg-[#2a303c] border border-[#4d5669] rounded-sm text-sm text-white placeholder-slate-400 focus:outline-none focus:border-slate-300 focus:ring-1 focus:ring-slate-300 transition-colors">
+                            </div>
 
-                <p>
-                    <label for="cepAluno">CEP:</label><br>
-                    <input type="text" id="cepAluno" th:field="*{cepAluno}" maxlength="8" required placeholder="8 dígitos">
-                    <button type="button" id="btn-buscar-cep">Consultar CEP</button>
-                    <span id="cep-feedback"></span>
-                </p>
+                            <div class="md:col-span-3 space-y-1.5">
+                                <label for="cidadeAluno" class="block text-sm font-medium text-slate-200">Cidade</label>
+                                <input type="text" id="cidadeAluno" th:field="*{cidadeAluno}" maxlength="30" required
+                                       class="w-full px-3.5 py-2.5 bg-[#2a303c] border border-[#4d5669] rounded-sm text-sm text-white placeholder-slate-400 focus:outline-none focus:border-slate-300 focus:ring-1 focus:ring-slate-300 transition-colors">
+                            </div>
 
-                <p>
-                    <label for="enderecoAluno">Logradouro / Número:</label><br>
-                    <input type="text" id="enderecoAluno" th:field="*{enderecoAluno}" maxlength="40" required>
-                </p>
-
-                <p>
-                    <label for="bairroAluno">Bairro:</label><br>
-                    <input type="text" id="bairroAluno" th:field="*{bairroAluno}" maxlength="40" required>
-                </p>
-
-                <p>
-                    <label for="cidadeAluno">Cidade:</label><br>
-                    <input type="text" id="cidadeAluno" th:field="*{cidadeAluno}" maxlength="30" required>
-                </p>
-
-                <p>
-                    <label for="estadoAluno">UF:</label><br>
-                    <input type="text" id="estadoAluno" th:field="*{estadoAluno}" list="lista-estados" maxlength="2" required placeholder="UF">
-                    <datalist id="lista-estados">
-                        <option value="AC">Acre</option>
-                        <option value="AL">Alagoas</option>
-                        <option value="AP">Amapá</option>
-                        <option value="AM">Amazonas</option>
-                        <option value="BA">Bahia</option>
-                        <option value="CE">Ceará</option>
-                        <option value="DF">Distrito Federal</option>
-                        <option value="ES">Espírito Santo</option>
-                        <option value="GO">Goiás</option>
-                        <option value="MA">Maranhão</option>
-                        <option value="MT">Mato Grosso</option>
-                        <option value="MS">Mato Grosso do Sul</option>
-                        <option value="MG">Minas Gerais</option>
-                        <option value="PA">Pará</option>
-                        <option value="PB">Paraíba</option>
-                        <option value="PR">Paraná</option>
-                        <option value="PE">Pernambuco</option>
-                        <option value="PI">Piauí</option>
-                        <option value="RJ">Rio de Janeiro</option>
-                        <option value="RN">Rio Grande do Norte</option>
-                        <option value="RS">Rio Grande do Sul</option>
-                        <option value="RO">Rondônia</option>
-                        <option value="RR">Roraima</option>
-                        <option value="SC">Santa Catarina</option>
-                        <option value="SP">São Paulo</option>
-                        <option value="SE">Sergipe</option>
-                        <option value="TO">Tocantins</option>
-                    </datalist>
-                </p>
-            </fieldset>
-
-            <fieldset>
-                <legend>Fotografia do Aluno</legend>
-                <div id="photo-preview-container">
-                    <img id="image-preview"
-                         th:if="${aluno.idAluno != null && aluno.fotoAluno != null}"
-                         th:src="@{/alunos/foto/{id}(id=${aluno.idAluno})}"
-                         alt="Foto do Aluno"
-                         width="150">
-                    <span id="image-placeholder" th:if="${aluno.idAluno == null || aluno.fotoAluno == null}">Nenhuma foto selecionada</span>
+                            <div class="md:col-span-1 space-y-1.5">
+                                <label for="estadoAluno" class="block text-sm font-medium text-slate-200">UF</label>
+                                <input type="text" id="estadoAluno" th:field="*{estadoAluno}" list="lista-estados" maxlength="2" required
+                                       placeholder="UF"
+                                       class="w-full px-3.5 py-2.5 bg-[#2a303c] border border-[#4d5669] rounded-sm text-sm text-white uppercase focus:outline-none focus:border-slate-300 focus:ring-1 focus:ring-slate-300 transition-colors font-mono">
+                                <datalist id="lista-estados">
+                                    <option value="AC">Acre</option>
+                                    <option value="AL">Alagoas</option>
+                                    <option value="AP">Amapá</option>
+                                    <option value="AM">Amazonas</option>
+                                    <option value="BA">Bahia</option>
+                                    <option value="CE">Ceará</option>
+                                    <option value="DF">Distrito Federal</option>
+                                    <option value="ES">Espírito Santo</option>
+                                    <option value="GO">Goiás</option>
+                                    <option value="MA">Maranhão</option>
+                                    <option value="MT">Mato Grosso</option>
+                                    <option value="MS">Mato Grosso do Sul</option>
+                                    <option value="MG">Minas Gerais</option>
+                                    <option value="PA">Pará</option>
+                                    <option value="PB">Paraíba</option>
+                                    <option value="PR">Paraná</option>
+                                    <option value="PE">Pernambuco</option>
+                                    <option value="PI">Piauí</option>
+                                    <option value="RJ">Rio de Janeiro</option>
+                                    <option value="RN">Rio Grande do Norte</option>
+                                    <option value="RS">Rio Grande do Sul</option>
+                                    <option value="RO">Rondônia</option>
+                                    <option value="RR">Roraima</option>
+                                    <option value="SC">Santa Catarina</option>
+                                    <option value="SP">São Paulo</option>
+                                    <option value="SE">Sergipe</option>
+                                    <option value="TO">Tocantins</option>
+                                </datalist>
+                            </div>
+                        </div>
+                    </section>
                 </div>
-                <p>
-                    <label for="foto">Enviar / Substituir Foto:</label><br>
-                    <input type="file" id="foto" name="foto" accept="image/*">
-                </p>
-            </fieldset>
 
-            <p>
-                <a th:href="@{/alunos/listar}">Cancelar</a>
-                <button type="submit">Salvar Aluno</button>
-            </p>
+                <!-- Coluna Direita: Fotografia do Aluno Maior com Inserção e Preview (4 colunas) -->
+                <div class="lg:col-span-4">
+                    <div class="bg-[#2a303c] border border-[#3e4656] rounded-sm p-6 space-y-5 lg:sticky lg:top-24 shadow-sm">
+                        <div class="border-b border-[#3e4656] pb-3">
+                            <h2 class="text-base font-medium text-white flex items-center gap-2">
+                                <i class="ph ph-camera text-slate-300 text-lg"></i>
+                                <span>Fotografia do Aluno</span>
+                            </h2>
+                            <p class="text-xs text-slate-400 mt-1">Identificação visual do discente</p>
+                        </div>
+
+                        <!-- Card Grande de Visualização da Foto -->
+                        <div class="space-y-4">
+                            <div id="photo-preview-container" class="w-full aspect-[3/4] max-h-80 bg-[#1e232a] border border-[#4d5669] rounded-sm overflow-hidden flex flex-col items-center justify-center relative shadow-inner">
+                                <!-- Imagem pré-existente se estiver editando -->
+                                <img id="image-preview"
+                                     th:if="${aluno.idAluno != null && aluno.fotoAluno != null}"
+                                     th:src="@{/alunos/foto/{id}(id=${aluno.idAluno})}"
+                                     alt="Foto do Aluno"
+                                     class="w-full h-full object-cover">
+
+                                <!-- Placeholder quando não houver foto ou antes de escolher -->
+                                <div id="image-placeholder"
+                                     th:class="${aluno.idAluno != null && aluno.fotoAluno != null} ? 'hidden flex flex-col items-center justify-center text-slate-400 p-6 text-center' : 'flex flex-col items-center justify-center text-slate-400 p-6 text-center'">
+                                    <i class="ph ph-user text-6xl text-slate-500 mb-2"></i>
+                                    <span class="text-xs text-slate-400 font-medium">Nenhuma foto selecionada</span>
+                                    <span class="text-[11px] text-slate-500 mt-1">Envie uma foto abaixo</span>
+                                </div>
+                            </div>
+
+                            <!-- Inserção da Foto no Cadastro / Edição -->
+                            <div class="space-y-2">
+                                <label for="foto" class="block text-xs font-semibold text-slate-200">
+                                    Enviar / Substituir Foto
+                                </label>
+                                <input type="file" id="foto" name="foto" accept="image/*"
+                                       class="w-full px-3 py-2 bg-[#1e232a] border border-[#4d5669] rounded-sm text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-sm file:border-0 file:text-xs file:font-semibold file:bg-[#373e4e] file:text-white hover:file:bg-[#434b5e] transition-colors cursor-pointer focus:outline-none focus:border-slate-300">
+                                <p class="text-[11px] text-slate-400 flex items-center gap-1.5">
+                                    <i class="ph ph-info text-xs"></i>
+                                    <span>Tamanho máximo: 2MB (JPG, PNG)</span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Actions (Medium Gray) -->
+            <div class="pt-8 border-t border-[#3e4656] flex items-center justify-between">
+                <a th:href="@{/alunos/listar}" class="text-sm font-medium text-slate-300 hover:text-white">Cancelar</a>
+                <button type="submit" class="px-5 py-2.5 bg-white hover:bg-slate-100 text-slate-900 text-sm font-semibold rounded-sm transition-colors shadow-sm cursor-pointer">
+                    Salvar Aluno
+                </button>
+            </div>
         </form>
 
+        <!-- Scripts: Consulta ViaCEP e Preview Dinâmico da Foto -->
         <script>
             document.addEventListener('DOMContentLoaded', function() {
+                // 1. Preview da Foto em tempo real ao selecionar arquivo
                 const fotoInput = document.getElementById('foto');
                 let imgPreview = document.getElementById('image-preview');
                 const imgPlaceholder = document.getElementById('image-placeholder');
@@ -145,13 +220,13 @@
                                     imgPreview = document.createElement('img');
                                     imgPreview.id = 'image-preview';
                                     imgPreview.alt = 'Foto do Aluno';
-                                    imgPreview.width = 150;
+                                    imgPreview.className = 'w-full h-full object-cover';
                                     previewContainer.prepend(imgPreview);
                                 }
                                 imgPreview.src = event.target.result;
-                                imgPreview.style.display = 'block';
+                                imgPreview.classList.remove('hidden');
                                 if (imgPlaceholder) {
-                                    imgPlaceholder.style.display = 'none';
+                                    imgPlaceholder.classList.add('hidden');
                                 }
                             };
                             reader.readAsDataURL(file);
@@ -159,6 +234,7 @@
                     });
                 }
 
+                // Sincronização Datalist Curso -> Input Hidden
                 const cursoInput = document.getElementById('curso-input');
                 const cursoHidden = document.getElementById('curso');
                 const listaCursos = document.getElementById('lista-cursos');
@@ -175,6 +251,7 @@
                     });
                 }
 
+                // 2. Consulta ao ViaCEP exclusivamente no clique
                 const btnBuscarCep = document.getElementById('btn-buscar-cep');
                 const cepInput = document.getElementById('cepAluno');
                 const feedback = document.getElementById('cep-feedback');
@@ -185,14 +262,16 @@
 
                         if (!rawCep || rawCep.length !== 8) {
                             feedback.textContent = 'Informe um CEP válido com 8 dígitos.';
+                            feedback.className = 'block text-xs text-rose-400 mt-1';
                             cepInput.focus();
                             return;
                         }
 
                         const originalHtml = btnBuscarCep.innerHTML;
                         btnBuscarCep.disabled = true;
-                        btnBuscarCep.textContent = 'Buscando...';
+                        btnBuscarCep.innerHTML = '<i class="ph ph-spinner animate-spin text-sm"></i> <span>Buscando...</span>';
                         feedback.textContent = '';
+                        feedback.className = 'block text-xs min-h-[1rem]';
 
                         try {
                             const response = await fetch(`https://viacep.com.br/ws/${rawCep}/json/`);
@@ -202,6 +281,7 @@
 
                             if (data.erro) {
                                 feedback.textContent = 'CEP não encontrado na base do ViaCEP.';
+                                feedback.className = 'block text-xs text-rose-400 mt-1';
                             } else {
                                 if (data.logradouro) {
                                     document.getElementById('enderecoAluno').value = data.logradouro;
@@ -218,9 +298,11 @@
                                 }
 
                                 feedback.textContent = 'Endereço preenchido com sucesso.';
+                                feedback.className = 'block text-xs text-emerald-400 mt-1';
                             }
                         } catch (error) {
-                            feedback.textContent = 'Falha ao consultar CEP.';
+                            feedback.textContent = 'Falha ao consultar CEP. Verifique a conexão e tente novamente.';
+                            feedback.className = 'block text-xs text-rose-400 mt-1';
                         } finally {
                             btnBuscarCep.disabled = false;
                             btnBuscarCep.innerHTML = originalHtml;

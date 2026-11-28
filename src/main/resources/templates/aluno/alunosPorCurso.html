@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, 'aluno-por-curso', ~{::content})}">
+<head>
+    <title>Alunos por Curso | Novo SIGA</title>
+</head>
+<body>
+    <div th:fragment="content">
+        <!-- Page Header -->
+        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-6 pb-5 border-b border-[#3e4656]">
+            <div>
+                <h1 class="text-2xl md:text-3xl font-medium text-white tracking-tight">Alunos por Curso</h1>
+                <p class="mt-1 text-xs text-slate-300">
+                    <span th:text="${#lists.size(alunosCursos)}">0</span> registros mapeados.
+                </p>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <a th:href="@{/alunos/listar}"
+                   class="inline-flex items-center gap-1.5 px-3 py-2 rounded-sm text-xs font-medium text-slate-200 bg-[#373e4e] hover:bg-[#434b5e] border border-[#4d5669] transition-colors shadow-sm">
+                    <i class="ph ph-arrow-left text-xs"></i>
+                    <span>Voltar para Lista de Alunos</span>
+                </a>
+                <a th:href="@{/alunos/criar}"
+                   class="inline-flex items-center gap-1.5 px-3 py-2 rounded-sm text-xs font-semibold text-slate-900 bg-white hover:bg-slate-100 transition-colors shadow-sm">
+                    <i class="ph ph-plus text-xs font-bold"></i>
+                    <span>Novo Aluno</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Table Container -->
+        <div th:if="${not #lists.isEmpty(alunosCursos)}" class="bg-[#242933] border border-[#3e4656] rounded-lg shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-[#3e4656] text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                            <th class="py-4 px-6">Aluno</th>
+                            <th class="py-4 px-6">Curso Matriculado</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-[#3e4656]/50 text-sm">
+                        <tr th:each="item : ${alunosCursos}" class="hover:bg-[#2a303c]/60 transition-colors">
+                            <!-- Aluno -->
+                            <td class="py-4 px-6">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-8 h-8 rounded-full bg-[#1e232a] border border-[#4d5669] flex items-center justify-center text-slate-300 shrink-0">
+                                        <i class="ph ph-user text-base"></i>
+                                    </div>
+                                    <span class="font-semibold text-white truncate" th:text="${item.nomeAluno}"></span>
+                                </div>
+                            </td>
+
+                            <!-- Curso -->
+                            <td class="py-4 px-6">
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#1a1f26] text-slate-200 border border-slate-700 shadow-sm">
+                                    <i class="ph ph-graduation-cap text-slate-400"></i>
+                                    <span th:text="${item.nomeCurso}"></span>
+                                </span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Empty State -->
+        <div th:if="${#lists.isEmpty(alunosCursos)}" class="py-20 text-center border border-[#3e4656] border-dashed rounded-sm bg-[#2a303c]/40">
+            <h3 class="text-base font-medium text-white">Nenhum vínculo aluno/curso localizado</h3>
+            <p class="mt-1.5 text-xs text-slate-300 max-w-sm mx-auto">
+                Não existem discentes vinculados a cursos no momento.
+            </p>
+            <div class="mt-6 flex justify-center gap-3">
+                <a th:href="@{/alunos/criar}" class="text-xs font-semibold text-white underline underline-offset-4 hover:text-slate-200">
+                    Cadastrar Aluno
+                </a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

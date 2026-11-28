@@ -5,38 +5,54 @@
     <title th:text="${curso.idCurso != null ? 'Editar Curso | Novo SIGA' : 'Cadastrar Curso | Novo SIGA'}">Cadastrar Curso | Novo SIGA</title>
 </head>
 <body>
-    <div th:fragment="content">
-        <div>
-            <p><a th:href="@{/cursos/listar}">&larr; Voltar para a lista</a></p>
-            <h1 th:text="${curso.idCurso != null ? 'Editar Curso' : 'Cadastrar Curso'}">Cadastrar Curso</h1>
+    <div th:fragment="content" class="max-w-3xl">
+        <!-- Breadcrumb / Header Title -->
+        <div class="mb-10">
+            <a th:href="@{/cursos/listar}" class="text-sm text-slate-300 hover:text-white mb-3 inline-flex items-center gap-2">
+                <i class="ph ph-arrow-left"></i> Voltar para a lista
+            </a>
+            <h1 class="text-3xl md:text-4xl font-medium text-white tracking-tight" th:text="${curso.idCurso != null ? 'Editar Curso' : 'Cadastrar Curso'}">Cadastrar Curso</h1>
+            <p class="mt-2 text-sm text-slate-300" th:text="${curso.idCurso != null ? 'Atualizar informações do curso acadêmico.' : 'Inserir novo curso acadêmico na base de dados.'}">Inserir novo curso acadêmico na base de dados.</p>
         </div>
 
-        <form th:action="@{/cursos/salvar}" th:object="${curso}" method="post">
+        <form th:action="@{/cursos/salvar}" th:object="${curso}" method="post" class="space-y-12">
+            <!-- Hidden ID field for update support -->
             <input type="hidden" name="idCurso" th:field="*{idCurso}">
             
-            <fieldset>
-                <legend>Informações do Curso</legend>
+            <section>
+                <h2 class="text-lg font-medium text-white border-b border-[#3e4656] pb-3 mb-6">Informações do Curso</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
+                    
+                    <div class="md:col-span-2 space-y-1.5">
+                        <label for="nomeCurso" class="block text-sm font-medium text-slate-200">Nome do Curso</label>
+                        <input type="text" id="nomeCurso" th:field="*{nomeCurso}" maxlength="100" required
+                               placeholder="Ex: Engenharia de Software"
+                               class="w-full px-3.5 py-2.5 bg-[#2a303c] border border-[#4d5669] rounded-sm text-sm text-white placeholder-slate-400 focus:outline-none focus:border-slate-300 focus:ring-1 focus:ring-slate-300 transition-colors">
+                    </div>
 
-                <p>
-                    <label for="nomeCurso">Nome do Curso:</label><br>
-                    <input type="text" id="nomeCurso" th:field="*{nomeCurso}" maxlength="100" required placeholder="Ex: Engenharia de Software">
-                </p>
+                    <div class="md:col-span-2 space-y-1.5">
+                        <label for="descricaoCurso" class="block text-sm font-medium text-slate-200">Descrição</label>
+                        <textarea id="descricaoCurso" th:field="*{descricaoCurso}" maxlength="255" required rows="3"
+                                  placeholder="Breve descrição dos objetivos e escopo do curso..."
+                                  class="w-full px-3.5 py-2.5 bg-[#2a303c] border border-[#4d5669] rounded-sm text-sm text-white placeholder-slate-400 focus:outline-none focus:border-slate-300 focus:ring-1 focus:ring-slate-300 transition-colors"></textarea>
+                    </div>
 
-                <p>
-                    <label for="descricaoCurso">Descrição:</label><br>
-                    <textarea id="descricaoCurso" th:field="*{descricaoCurso}" maxlength="255" required rows="3"></textarea>
-                </p>
+                    <div class="space-y-1.5">
+                        <label for="cargaHorariaCurso" class="block text-sm font-medium text-slate-200">Carga Horária (horas)</label>
+                        <input type="number" id="cargaHorariaCurso" th:field="*{cargaHorariaCurso}" min="1" required
+                               placeholder="Ex: 3200"
+                               class="w-full px-3.5 py-2.5 bg-[#2a303c] border border-[#4d5669] rounded-sm text-sm text-white placeholder-slate-400 focus:outline-none focus:border-slate-300 focus:ring-1 focus:ring-slate-300 transition-colors font-mono">
+                    </div>
+                </div>
+            </section>
 
-                <p>
-                    <label for="cargaHorariaCurso">Carga Horária (horas):</label><br>
-                    <input type="number" id="cargaHorariaCurso" th:field="*{cargaHorariaCurso}" min="1" required placeholder="Ex: 3200">
-                </p>
-            </fieldset>
-
-            <p>
-                <a th:href="@{/cursos/listar}">Cancelar</a>
-                <button type="submit">Salvar Curso</button>
-            </p>
+            <!-- Actions -->
+            <div class="pt-8 border-t border-[#3e4656] flex items-center justify-between">
+                <a th:href="@{/cursos/listar}" class="text-sm font-medium text-slate-300 hover:text-white">Cancelar</a>
+                <button type="submit" class="px-5 py-2.5 bg-white hover:bg-slate-100 text-slate-900 text-sm font-semibold rounded-sm transition-colors shadow-sm cursor-pointer">
+                    Salvar Curso
+                </button>
+            </div>
         </form>
     </div>
 </body>

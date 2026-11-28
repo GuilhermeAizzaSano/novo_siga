@@ -6,59 +6,115 @@
 </head>
 <body>
     <div th:fragment="content">
-        <div>
-            <h1>Lista de Professores</h1>
-            <p>
-                <span th:text="${#lists.size(professores)}">0</span> professores encontrados na base.
+        <!-- Page Header -->
+        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-6 pb-5 border-b border-[#3e4656]">
+            <div>
+                <h1 class="text-2xl md:text-3xl font-medium text-white tracking-tight">Lista de Professores</h1>
+                <p class="mt-1 text-xs text-slate-300">
+                    <span th:text="${#lists.size(professores)}">0</span> professores encontrados na base.
+                </p>
+            </div>
+
+            <a th:href="@{/professores/criar}"
+               class="inline-flex items-center gap-1.5 px-4 py-2 rounded-sm text-xs font-semibold text-slate-900 bg-white hover:bg-slate-100 transition-colors shadow-sm">
+                <i class="ph ph-plus text-xs font-bold"></i>
+                <span>Novo Professor</span>
+            </a>
+        </div>
+
+        <!-- Alertas de Feedback -->
+        <div th:if="${mensagemErro}" class="mb-5 p-3.5 rounded-sm bg-red-950/40 border border-red-500/40 text-red-200 text-xs flex items-center gap-2.5 shadow-sm">
+            <i class="ph ph-warning-circle text-base text-red-400 shrink-0"></i>
+            <span th:text="${mensagemErro}"></span>
+        </div>
+        <div th:if="${mensagemSucesso}" class="mb-5 p-3.5 rounded-sm bg-emerald-950/40 border border-emerald-500/40 text-emerald-200 text-xs flex items-center gap-2.5 shadow-sm">
+            <i class="ph ph-check-circle text-base text-emerald-400 shrink-0"></i>
+            <span th:text="${mensagemSucesso}"></span>
+        </div>
+
+        <!-- Table Container com estilo refinado da referência -->
+        <div th:if="${not #lists.isEmpty(professores)}" class="bg-[#242933] border border-[#3e4656] rounded-lg shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-[#3e4656] text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                            <th class="py-4 px-6 w-20">ID</th>
+                            <th class="py-4 px-6">Professor</th>
+                            <th class="py-4 px-6">Graduação</th>
+                            <th class="py-4 px-6">Documentos</th>
+                            <th class="py-4 px-6">Telefone</th>
+                            <th class="py-4 px-6 text-right">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-[#3e4656]/50 text-sm">
+                        <tr th:each="professor : ${professores}" class="hover:bg-[#2a303c]/60 transition-colors">
+                            <!-- ID numérico puro -->
+                            <td class="py-4 px-6 font-bold text-white font-mono tracking-tight" th:text="${professor.idProfessor}"></td>
+
+                            <!-- Professor com Avatar Circular e Nome -->
+                            <td class="py-4 px-6">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-full bg-[#1e232a] border border-[#4d5669] flex items-center justify-center overflow-hidden shrink-0 shadow-sm text-blue-400 font-semibold text-sm">
+                                        <i class="ph ph-chalkboard-teacher text-lg"></i>
+                                    </div>
+                                    <div class="flex flex-col min-w-0">
+                                        <span class="font-semibold text-white truncate" th:text="${professor.nomeProfessor}"></span>
+                                        <span class="text-xs text-slate-400 truncate">Corpo Docente</span>
+                                    </div>
+                                </div>
+                            </td>
+
+                            <!-- Graduação em Badge Pílula -->
+                            <td class="py-4 px-6">
+                                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-[#1a1f26] text-slate-200 border border-slate-700 shadow-sm"
+                                      th:text="${professor.graduacaoProfessor}">
+                                </span>
+                            </td>
+
+                            <!-- Documentos (CPF e RG) -->
+                            <td class="py-4 px-6 text-slate-300">
+                                <div class="flex flex-col font-mono text-xs">
+                                    <span class="text-slate-200" th:text="'CPF: ' + ${professor.cpfProfessor}"></span>
+                                    <span class="text-slate-400" th:text="'RG: ' + ${professor.rgProfessor}"></span>
+                                </div>
+                            </td>
+
+                            <!-- Telefone -->
+                            <td class="py-4 px-6 text-slate-200 font-mono text-xs" th:text="${professor.telProfessor}"></td>
+
+                            <!-- Ações -->
+                            <td class="py-4 px-6 text-right whitespace-nowrap">
+                                <div class="inline-flex items-center gap-2">
+                                    <a th:href="@{/professores/editar/{id}(id=${professor.idProfessor})}"
+                                       class="px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:text-white bg-[#373e4e] hover:bg-[#434b5e] border border-[#4d5669] rounded-md transition-colors inline-flex items-center gap-1.5 shadow-sm">
+                                        <i class="ph ph-pencil-simple text-sm"></i>
+                                        <span>Editar</span>
+                                    </a>
+                                    <a th:href="@{/professores/excluir/{id}(id=${professor.idProfessor})}"
+                                       onclick="return confirm('Deseja realmente excluir este professor?')"
+                                       class="px-2.5 py-1.5 text-xs font-medium text-rose-300 hover:text-rose-200 bg-rose-950/40 hover:bg-rose-900/50 border border-rose-800/60 rounded-md transition-colors inline-flex items-center gap-1.5 shadow-sm">
+                                        <i class="ph ph-trash text-sm"></i>
+                                        <span>Excluir</span>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Empty State -->
+        <div th:if="${#lists.isEmpty(professores)}" class="py-20 text-center border border-[#3e4656] border-dashed rounded-sm bg-[#2a303c]/40">
+            <h3 class="text-base font-medium text-white">Nenhum professor cadastrado</h3>
+            <p class="mt-1.5 text-xs text-slate-300 max-w-sm mx-auto">
+                Não existem professores cadastrados na base acadêmica. Cadastre o primeiro docente.
             </p>
-            <p>
-                <a th:href="@{/professores/criar}">Novo Professor</a>
-            </p>
-        </div>
-
-        <div th:if="${mensagemErro}">
-            <p><strong th:text="${mensagemErro}"></strong></p>
-        </div>
-        <div th:if="${mensagemSucesso}">
-            <p><strong th:text="${mensagemSucesso}"></strong></p>
-        </div>
-
-        <div th:if="${not #lists.isEmpty(professores)}">
-            <table border="1">
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Professor</th>
-                        <th>Graduação</th>
-                        <th>CPF</th>
-                        <th>RG</th>
-                        <th>Telefone</th>
-                        <th>Ações</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr th:each="professor : ${professores}">
-                        <td th:text="${professor.idProfessor}"></td>
-                        <td th:text="${professor.nomeProfessor}"></td>
-                        <td th:text="${professor.graduacaoProfessor}"></td>
-                        <td th:text="${professor.cpfProfessor}"></td>
-                        <td th:text="${professor.rgProfessor}"></td>
-                        <td th:text="${professor.telProfessor}"></td>
-                        <td>
-                            <a th:href="@{/professores/editar/{id}(id=${professor.idProfessor})}">Editar</a>
-                            |
-                            <a th:href="@{/professores/excluir/{id}(id=${professor.idProfessor})}"
-                               onclick="return confirm('Deseja realmente excluir este professor?')">Excluir</a>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-
-        <div th:if="${#lists.isEmpty(professores)}">
-            <h3>Nenhum professor cadastrado</h3>
-            <p>Não existem professores cadastrados na base acadêmica.</p>
-            <p><a th:href="@{/professores/criar}">Cadastrar Professor</a></p>
+            <div class="mt-6">
+                <a th:href="@{/professores/criar}" class="text-xs font-semibold text-white underline underline-offset-4 hover:text-slate-200">
+                    Cadastrar Professor
+                </a>
+            </div>
         </div>
     </div>
 </body>

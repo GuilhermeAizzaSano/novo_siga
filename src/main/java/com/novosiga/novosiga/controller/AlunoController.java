@@ -66,6 +66,13 @@ public class AlunoController {
         return "aluno/listarAlunos";
     }
 
+    // Método para listar alunos agrupados/ordenados por curso via DTO
+    @GetMapping("/por-curso")
+    public String listarAlunosPorCurso(Model model) {
+        model.addAttribute("alunosCursos", alunoService.listarAlunosPorCurso());
+        return "aluno/alunosPorCurso";
+    }
+
     // Método para abrir o formulário para cadastro de aluno
     @GetMapping("/criar")
     public String criarForm(Model model) {

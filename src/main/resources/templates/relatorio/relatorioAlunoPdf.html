@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Relatório de Alunos</title>
+    <style>
+        @page {
+            size: A4 portrait;
+            margin: 15mm;
+            @bottom-right {
+                content: "Página " counter(page) " de " counter(pages);
+                font-size: 9pt;
+                color: #64748b;
+            }
+        }
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            color: #1e293b;
+            margin: 0;
+            padding: 0;
+            font-size: 10pt;
+            line-height: 1.4;
+        }
+        .header {
+            border-bottom: 2px solid #2563eb;
+            padding-bottom: 12px;
+            margin-bottom: 16px;
+        }
+        .header h1 {
+            font-size: 18pt;
+            color: #0f172a;
+            margin: 0 0 4px 0;
+        }
+        .header p {
+            margin: 0;
+            font-size: 9pt;
+            color: #64748b;
+        }
+        .meta-info {
+            margin-bottom: 16px;
+            font-size: 9pt;
+            color: #475569;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 8px;
+        }
+        th, td {
+            border: 1px solid #cbd5e1;
+            padding: 6px 8px;
+            text-align: left;
+            font-size: 9pt;
+        }
+        th {
+            background-color: #f1f5f9;
+            color: #0f172a;
+            font-weight: bold;
+        }
+        tr:nth-child(even) td {
+            background-color: #f8fafc;
+        }
+        .badge {
+            display: inline-block;
+            padding: 2px 6px;
+            font-size: 8pt;
+            border-radius: 4px;
+            background-color: #e0e7ff;
+            color: #3730a3;
+        }
+        .footer-note {
+            margin-top: 20px;
+            font-size: 8pt;
+            color: #94a3b8;
+            text-align: right;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Novo SIGA - Relatório Geral de Alunos</h1>
+        <p>Sistema Integrado de Gestão Acadêmica</p>
+    </div>
+
+    <div class="meta-info">
+        <strong>Total de Registros:</strong> <span th:text="${#lists.size(alunos)}">0</span>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 35px;">ID</th>
+                <th>Nome</th>
+                <th style="width: 95px;">CPF</th>
+                <th style="width: 95px;">Telefone</th>
+                <th>Cidade / UF</th>
+                <th>Curso</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="aluno : ${alunos}">
+                <td th:text="${aluno.idAluno}">1</td>
+                <td th:text="${aluno.nomeAluno}">Nome do Aluno</td>
+                <td th:text="${aluno.cpfAluno}">000.000.000-00</td>
+                <td th:text="${aluno.telefoneAluno}">(00) 00000-0000</td>
+                <td th:text="${aluno.cidadeAluno + ' / ' + aluno.estadoAluno}">Cidade / UF</td>
+                <td>
+                    <span th:if="${aluno.curso != null}" th:text="${aluno.curso.nomeCurso}">Curso</span>
+                    <span th:if="${aluno.curso == null}" style="color: #94a3b8; font-style: italic;">Sem curso</span>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(alunos)}">
+                <td colspan="6" style="text-align: center; padding: 20px; color: #64748b;">
+                    Nenhum registro de aluno cadastrado.
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="footer-note">
+        Documento gerado automaticamente pelo sistema Novo SIGA.
+    </div>
+</body>
+</html>

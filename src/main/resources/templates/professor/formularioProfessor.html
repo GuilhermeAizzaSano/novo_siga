@@ -5,57 +5,82 @@
     <title th:text="${professor.idProfessor != null ? 'Editar Professor | Novo SIGA' : 'Cadastrar Professor | Novo SIGA'}">Cadastrar Professor | Novo SIGA</title>
 </head>
 <body>
-    <div th:fragment="content">
-        <div>
-            <p><a th:href="@{/professores/listar}">&larr; Voltar para a lista</a></p>
-            <h1 th:text="${professor.idProfessor != null ? 'Editar Professor' : 'Cadastrar Professor'}">Cadastrar Professor</h1>
+    <div th:fragment="content" class="max-w-3xl">
+        <!-- Breadcrumb / Header Title -->
+        <div class="mb-10">
+            <a th:href="@{/professores/listar}" class="text-sm text-slate-300 hover:text-white mb-3 inline-flex items-center gap-2">
+                <i class="ph ph-arrow-left"></i> Voltar para a lista
+            </a>
+            <h1 class="text-3xl md:text-4xl font-medium text-white tracking-tight" th:text="${professor.idProfessor != null ? 'Editar Professor' : 'Cadastrar Professor'}">Cadastrar Professor</h1>
+            <p class="mt-2 text-sm text-slate-300" th:text="${professor.idProfessor != null ? 'Atualizar informações do docente na base de dados.' : 'Inserir novo professor na base de dados.'}">Inserir novo professor na base de dados.</p>
         </div>
 
-        <form th:action="@{/professores/salvar}" th:object="${professor}" method="post">
+        <form th:action="@{/professores/salvar}" th:object="${professor}" method="post" class="space-y-12">
+            <!-- Hidden ID field for update support -->
             <input type="hidden" name="idProfessor" th:field="*{idProfessor}">
             
-            <fieldset>
-                <legend>Dados Pessoais e Titulação</legend>
+            <!-- Section 1: Dados Pessoais -->
+            <section>
+                <h2 class="text-lg font-medium text-white border-b border-[#3e4656] pb-3 mb-6">Dados Pessoais e Titulação</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
+                    
+                    <div class="md:col-span-2 space-y-1.5">
+                        <label for="nomeProfessor" class="block text-sm font-medium text-slate-200">Nome Completo</label>
+                        <input type="text" id="nomeProfessor" th:field="*{nomeProfessor}" maxlength="100" required
+                               placeholder="Ex: Dr. Carlos Eduardo Silva"
+                               class="w-full px-3.5 py-2.5 bg-[#2a303c] border border-[#4d5669] rounded-sm text-sm text-white placeholder-slate-400 focus:outline-none focus:border-slate-300 focus:ring-1 focus:ring-slate-300 transition-colors">
+                    </div>
 
-                <p>
-                    <label for="nomeProfessor">Nome Completo:</label><br>
-                    <input type="text" id="nomeProfessor" th:field="*{nomeProfessor}" maxlength="100" required placeholder="Ex: Dr. Carlos Eduardo Silva">
-                </p>
+                    <div class="space-y-1.5">
+                        <label for="cpfProfessor" class="block text-sm font-medium text-slate-200">CPF</label>
+                        <input type="text" id="cpfProfessor" th:field="*{cpfProfessor}" maxlength="11" required
+                               placeholder="Somente números (11 dígitos)"
+                               class="w-full px-3.5 py-2.5 bg-[#2a303c] border border-[#4d5669] rounded-sm text-sm text-white placeholder-slate-400 focus:outline-none focus:border-slate-300 focus:ring-1 focus:ring-slate-300 transition-colors">
+                    </div>
 
-                <p>
-                    <label for="cpfProfessor">CPF:</label><br>
-                    <input type="text" id="cpfProfessor" th:field="*{cpfProfessor}" maxlength="11" required placeholder="Somente números">
-                </p>
+                    <div class="space-y-1.5">
+                        <label for="rgProfessor" class="block text-sm font-medium text-slate-200">RG</label>
+                        <input type="text" id="rgProfessor" th:field="*{rgProfessor}" maxlength="20" required
+                               placeholder="Número do documento de identidade"
+                               class="w-full px-3.5 py-2.5 bg-[#2a303c] border border-[#4d5669] rounded-sm text-sm text-white placeholder-slate-400 focus:outline-none focus:border-slate-300 focus:ring-1 focus:ring-slate-300 transition-colors">
+                    </div>
 
-                <p>
-                    <label for="rgProfessor">RG:</label><br>
-                    <input type="text" id="rgProfessor" th:field="*{rgProfessor}" maxlength="20" required placeholder="Número do documento de identidade">
-                </p>
+                    <div class="space-y-1.5">
+                        <label for="telProfessor" class="block text-sm font-medium text-slate-200">Telefone</label>
+                        <input type="text" id="telProfessor" th:field="*{telProfessor}" maxlength="15" required
+                               placeholder="DDD + Número"
+                               class="w-full px-3.5 py-2.5 bg-[#2a303c] border border-[#4d5669] rounded-sm text-sm text-white placeholder-slate-400 focus:outline-none focus:border-slate-300 focus:ring-1 focus:ring-slate-300 transition-colors">
+                    </div>
 
-                <p>
-                    <label for="telProfessor">Telefone:</label><br>
-                    <input type="text" id="telProfessor" th:field="*{telProfessor}" maxlength="15" required placeholder="DDD + Número">
-                </p>
+                    <div class="space-y-1.5">
+                        <label for="graduacaoProfessor" class="block text-sm font-medium text-slate-200">Graduação / Formação</label>
+                        <input type="text" id="graduacaoProfessor" th:field="*{graduacaoProfessor}" maxlength="100" required
+                               placeholder="Ex: Ciência da Computação (Doutorado)"
+                               class="w-full px-3.5 py-2.5 bg-[#2a303c] border border-[#4d5669] rounded-sm text-sm text-white placeholder-slate-400 focus:outline-none focus:border-slate-300 focus:ring-1 focus:ring-slate-300 transition-colors">
+                    </div>
+                </div>
+            </section>
 
-                <p>
-                    <label for="graduacaoProfessor">Graduação / Formação:</label><br>
-                    <input type="text" id="graduacaoProfessor" th:field="*{graduacaoProfessor}" maxlength="100" required placeholder="Ex: Ciência da Computação">
-                </p>
-            </fieldset>
+            <!-- Section 2: Endereço -->
+            <section>
+                <h2 class="text-lg font-medium text-white border-b border-[#3e4656] pb-3 mb-6">Endereço de Contato</h2>
+                <div class="grid grid-cols-1 gap-y-5">
+                    <div class="space-y-1.5">
+                        <label for="endProfessor" class="block text-sm font-medium text-slate-200">Endereço Residencial / Profissional</label>
+                        <input type="text" id="endProfessor" th:field="*{endProfessor}" maxlength="150" required
+                               placeholder="Rua, Número, Bairro, Cidade - UF"
+                               class="w-full px-3.5 py-2.5 bg-[#2a303c] border border-[#4d5669] rounded-sm text-sm text-white placeholder-slate-400 focus:outline-none focus:border-slate-300 focus:ring-1 focus:ring-slate-300 transition-colors">
+                    </div>
+                </div>
+            </section>
 
-            <fieldset>
-                <legend>Endereço de Contato</legend>
-
-                <p>
-                    <label for="endProfessor">Endereço Residencial / Profissional:</label><br>
-                    <input type="text" id="endProfessor" th:field="*{endProfessor}" maxlength="150" required placeholder="Rua, Número, Bairro, Cidade - UF">
-                </p>
-            </fieldset>
-
-            <p>
-                <a th:href="@{/professores/listar}">Cancelar</a>
-                <button type="submit">Salvar Professor</button>
-            </p>
+            <!-- Actions -->
+            <div class="pt-8 border-t border-[#3e4656] flex items-center justify-between">
+                <a th:href="@{/professores/listar}" class="text-sm font-medium text-slate-300 hover:text-white">Cancelar</a>
+                <button type="submit" class="px-5 py-2.5 bg-white hover:bg-slate-100 text-slate-900 text-sm font-semibold rounded-sm transition-colors shadow-sm cursor-pointer">
+                    Salvar Professor
+                </button>
+            </div>
         </form>
     </div>
 </body>

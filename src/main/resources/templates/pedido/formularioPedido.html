@@ -5,84 +5,119 @@
     <title th:text="${pedido.idPedido != null ? 'Editar Pedido | Novo SIGA' : 'Cadastrar Pedido | Novo SIGA'}">Cadastrar Pedido | Novo SIGA</title>
 </head>
 <body>
-    <div th:fragment="content">
-        <div>
-            <p><a th:href="@{/pedidos/listar}">&larr; Voltar para a lista</a></p>
-            <h1 th:text="${pedido.idPedido != null ? 'Editar Pedido' : 'Cadastrar Pedido'}">Cadastrar Pedido</h1>
+    <div th:fragment="content" class="max-w-4xl">
+        <!-- Breadcrumb / Header Title -->
+        <div class="mb-8">
+            <a th:href="@{/pedidos/listar}" class="text-sm text-slate-300 hover:text-white mb-3 inline-flex items-center gap-2">
+                <i class="ph ph-arrow-left"></i> Voltar para a lista
+            </a>
+            <h1 class="text-3xl md:text-4xl font-medium text-white tracking-tight" th:text="${pedido.idPedido != null ? 'Editar Pedido' : 'Cadastrar Pedido'}">Cadastrar Pedido</h1>
+            <p class="mt-2 text-sm text-slate-300" th:text="${pedido.idPedido != null ? 'Atualizar registro do pedido existente.' : 'Inserir novo pedido na base de dados.'}">Inserir novo pedido na base de dados.</p>
         </div>
 
-        <form th:action="@{/pedidos/salvar}" th:object="${pedido}" method="post" id="formPedido">
+        <form th:action="@{/pedidos/salvar}" th:object="${pedido}" method="post" id="formPedido" class="space-y-8">
             <input type="hidden" name="idPedido" th:field="*{idPedido}">
 
-            <fieldset>
-                <legend>Informações Principais</legend>
+            <!-- Dados Gerais do Pedido -->
+            <div class="bg-[#2a303c] border border-[#3e4656] rounded-sm p-6 space-y-6 shadow-sm">
+                <h2 class="text-lg font-medium text-white border-b border-[#3e4656] pb-3">Informações Principais</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-1.5">
+                        <label for="aluno" class="block text-sm font-medium text-slate-200">Aluno</label>
+                        <input type="text" id="aluno" list="listaAlunos" placeholder="Digite ou selecione um aluno..." required
+                               th:value="${pedido.aluno != null} ? ${pedido.aluno.idAluno + ' - ' + pedido.aluno.nomeAluno} : ''"
+                               class="w-full px-3.5 py-2.5 bg-[#1e232a] border border-[#4d5669] rounded-sm text-sm text-white placeholder-slate-400 focus:outline-none focus:border-slate-300 focus:ring-1 focus:ring-slate-300 transition-colors">
+                        <datalist id="listaAlunos">
+                            <option th:each="a : ${alunos}"
+                                    th:value="${a.idAluno + ' - ' + a.nomeAluno}">
+                            </option>
+                        </datalist>
+                    </div>
 
-                <p>
-                    <label for="aluno">Aluno:</label><br>
-                    <input type="text" id="aluno" list="listaAlunos" placeholder="Digite ou selecione um aluno..." required
-                           th:value="${pedido.aluno != null} ? ${pedido.aluno.idAluno + ' - ' + pedido.aluno.nomeAluno} : ''">
-                    <datalist id="listaAlunos">
-                        <option th:each="a : ${alunos}"
-                                th:value="${a.idAluno + ' - ' + a.nomeAluno}">
-                        </option>
-                    </datalist>
-                </p>
+                    <div class="space-y-1.5">
+                        <label for="dataPedido" class="block text-sm font-medium text-slate-200">Data do Pedido</label>
+                        <input type="date" id="dataPedido" th:field="*{dataPedido}" required
+                               class="w-full px-3.5 py-2.5 bg-[#1e232a] border border-[#4d5669] rounded-sm text-sm text-white placeholder-slate-400 focus:outline-none focus:border-slate-300 focus:ring-1 focus:ring-slate-300 transition-colors font-mono">
+                    </div>
+                </div>
+            </div>
 
-                <p>
-                    <label for="dataPedido">Data do Pedido:</label><br>
-                    <input type="date" id="dataPedido" th:field="*{dataPedido}" required>
-                </p>
-            </fieldset>
-
-            <fieldset>
-                <legend>Itens do Pedido</legend>
-
-                <div>
-                    <label for="produto">Produto:</label>
-                    <input type="text" id="produto" list="listaProdutos" placeholder="Digite para buscar...">
-                    <datalist id="listaProdutos">
-                        <option th:each="p : ${produtos}"
-                                th:data-preco="${p.valor}"
-                                th:data-tem-imagem="${p.imagem != null}"
-                                th:value="${p.idProduto + ' - ' + p.descricao}">
-                        </option>
-                    </datalist>
-
-                    <label for="quantidade">Quantidade:</label>
-                    <input type="number" id="quantidade" min="1" value="1"
-                           oninput="if(this.value < 1 && this.value !== '') this.value = 1">
-
-                    <button type="button" onclick="adicionarItem()">Adicionar Item</button>
+            <!-- Adicionar Itens do Pedido -->
+            <div class="bg-[#2a303c] border border-[#3e4656] rounded-sm p-6 space-y-6 shadow-sm">
+                <div class="flex items-center justify-between border-b border-[#3e4656] pb-3">
+                    <div>
+                        <h2 class="text-lg font-medium text-white">Itens do Pedido</h2>
+                        <p class="text-xs text-slate-400 mt-0.5">Selecione produtos cadastrados e a quantidade desejada</p>
+                    </div>
                 </div>
 
-                <br>
+                <!-- Seletor Rápido de Inclusão com Datalist -->
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end bg-[#1e232a] p-4 rounded-sm border border-[#3e4656]">
+                    <div class="sm:col-span-6 space-y-1">
+                        <label class="block text-xs font-medium text-slate-300">Produto</label>
+                        <input type="text" id="produto" list="listaProdutos" placeholder="Digite para buscar ou selecione um produto..."
+                               class="w-full px-3 py-2 bg-[#2a303c] border border-[#4d5669] rounded-sm text-xs text-white focus:outline-none focus:border-slate-300">
+                        <datalist id="listaProdutos">
+                            <option th:each="p : ${produtos}"
+                                    th:data-preco="${p.valor}"
+                                    th:data-tem-imagem="${p.imagem != null}"
+                                    th:value="${p.idProduto + ' - ' + p.descricao}">
+                            </option>
+                        </datalist>
+                    </div>
 
-                <table border="1" width="100%">
-                    <thead>
-                        <tr>
-                            <th>Produto</th>
-                            <th>Qtd</th>
-                            <th>Preço Unitário</th>
-                            <th>Subtotal</th>
-                            <th>Ação</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tabela-itens">
-                        <tr class="empty-row" id="empty-row"><td colspan="5">Nenhum produto adicionado ao pedido.</td></tr>
-                    </tbody>
-                </table>
+                    <div class="sm:col-span-3 space-y-1">
+                        <label class="block text-xs font-medium text-slate-300">Quantidade</label>
+                        <input type="number" id="quantidade" min="1" value="1"
+                               oninput="if(this.value < 1 && this.value !== '') this.value = 1"
+                               class="w-full px-3 py-2 bg-[#2a303c] border border-[#4d5669] rounded-sm text-xs text-white focus:outline-none focus:border-slate-300 font-mono">
+                    </div>
 
-                <p>
-                    <strong>Total do Pedido: R$ <span id="totalPedido">0,00</span></strong>
-                </p>
-            </fieldset>
+                    <div class="sm:col-span-3">
+                        <button type="button" onclick="adicionarItem()"
+                                class="w-full py-2 bg-[#373e4e] hover:bg-[#434b5e] border border-[#4d5669] text-white text-xs font-semibold rounded-sm transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
+                            <i class="ph ph-plus"></i>
+                            <span>Adicionar Item</span>
+                        </button>
+                    </div>
+                </div>
 
-            <p>
-                <a th:href="@{/pedidos/listar}">Cancelar</a>
-                <button type="button" onclick="salvarPedido()">Salvar Pedido</button>
-            </p>
+                <!-- Tabela de Itens Adicionados -->
+                <div class="border border-[#3e4656] bg-[#1e232a] rounded-sm overflow-hidden">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-[#373e4e] border-b border-[#3e4656] text-xs font-medium text-slate-200">
+                                <th class="py-2.5 px-3">Produto</th>
+                                <th class="py-2.5 px-3 text-center w-24">Qtd</th>
+                                <th class="py-2.5 px-3 text-right w-32">Preço Unitário</th>
+                                <th class="py-2.5 px-3 text-right w-32">Subtotal</th>
+                                <th class="py-2.5 px-3 text-center w-20">Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabela-itens" class="divide-y divide-[#3e4656]/50 text-xs text-slate-200">
+                            <tr class="empty-row" id="empty-row"><td colspan="5" class="py-8 text-center text-xs text-slate-400">Nenhum produto adicionado ao pedido.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Totalizador Geral Calculado -->
+                <div class="flex justify-end items-center gap-4 pt-3 border-t border-[#3e4656]">
+                    <span class="text-sm font-medium text-slate-300">Total do Pedido:</span>
+                    <span class="text-xl font-bold font-mono text-emerald-400">R$ <span id="totalPedido">0,00</span></span>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="pt-4 border-t border-[#3e4656] flex items-center justify-between">
+                <a th:href="@{/pedidos/listar}" class="text-sm font-medium text-slate-300 hover:text-white">Cancelar</a>
+                <button type="button" onclick="salvarPedido()" class="px-5 py-2.5 bg-white hover:bg-slate-100 text-slate-900 text-sm font-semibold rounded-sm transition-colors shadow-sm cursor-pointer">
+                    Salvar Pedido
+                </button>
+            </div>
         </form>
 
+        <!-- Script com a lógica exata enviada pelo usuário + exibição equilibrada da imagem -->
         <script>
             let itens = [];
 
@@ -160,7 +195,7 @@
                 tabela.innerHTML = "";
 
                 if (itens.length === 0) {
-                    tabela.innerHTML = `<tr class="empty-row" id="empty-row"><td colspan="5">Nenhum produto adicionado ao pedido.</td></tr>`;
+                    tabela.innerHTML = `<tr class="empty-row" id="empty-row"><td colspan="5" class="py-8 text-center text-xs text-slate-400">Nenhum produto adicionado ao pedido.</td></tr>`;
                     document.getElementById("totalPedido").innerText = "0,00";
                     return;
                 }
@@ -169,18 +204,33 @@
 
                 itens.forEach((item, index) => {
                     total += item.subtotal;
+                    const imagemHtml = item.temImagem
+                        ? `<img src="/produtos/imagem/${item.produto.idProduto}" alt="${item.nomeProduto}" class="w-full h-full object-cover">`
+                        : `<i class="ph ph-package text-slate-400 text-lg"></i>`;
+
                     tabela.innerHTML += `
-<tr>
-    <td>${item.nomeProduto} (ID: ${item.produto.idProduto})</td>
-    <td align="center">
-        <input type="number" min="1" value="${item.quantidade}"
-               onchange="atualizarQuantidade(${index}, this.value)"
-               onblur="atualizarQuantidade(${index}, this.value)"
-               onkeydown="if(event.key === 'Enter'){ event.preventDefault(); this.blur(); }">
-    </td>
-    <td align="right">R$ ${item.preco.toFixed(2).replace('.', ',')}</td>
-    <td align="right">R$ ${item.subtotal.toFixed(2).replace('.', ',')}</td>
-    <td align="center"><button type="button" onclick="removerItem(${index})">Remover</button></td>
+<tr class="hover:bg-[#2a303c]/40 transition-colors">
+<td class="py-2.5 px-3 font-medium text-white">
+    <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-md bg-[#1e232a] border border-[#4d5669] flex items-center justify-center overflow-hidden shrink-0 shadow-sm">
+            ${imagemHtml}
+        </div>
+        <div class="flex flex-col min-w-0">
+            <span class="truncate">${item.nomeProduto}</span>
+            <span class="text-[11px] text-slate-400 font-mono">ID: ${item.produto.idProduto}</span>
+        </div>
+    </div>
+</td>
+<td class="py-2.5 px-3 text-center">
+    <input type="number" min="1" value="${item.quantidade}"
+           onchange="atualizarQuantidade(${index}, this.value)"
+           onblur="atualizarQuantidade(${index}, this.value)"
+           onkeydown="if(event.key === 'Enter'){ event.preventDefault(); this.blur(); }"
+           class="w-16 px-2 py-1 bg-[#2a303c] border border-[#4d5669] rounded-sm text-xs text-white text-center font-mono focus:outline-none focus:border-slate-300">
+</td>
+<td class="py-2.5 px-3 text-right font-mono">R$ ${item.preco.toFixed(2).replace('.', ',')}</td>
+<td class="py-2.5 px-3 text-right font-mono font-medium text-white">R$ ${item.subtotal.toFixed(2).replace('.', ',')}</td>
+<td class="py-2.5 px-3 text-center"><button type="button" class="btn-remove px-2 py-0.5 text-xs text-rose-400 hover:text-rose-300 cursor-pointer" onclick="removerItem(${index})">Remover</button></td>
 </tr>
                     `;
                 });

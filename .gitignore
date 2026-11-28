@@ -34,6 +34,7 @@ build/
 
 ### Antigravity / CodeGraph ###
 .codegraph/
+docs/
 PLANO_MIGRACAO_GIT.md
 src/main/resources/templates_backup/
 foto1.jpg

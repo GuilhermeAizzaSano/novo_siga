@@ -1,5 +1,6 @@
 package com.novosiga.novosiga.service;
 
+import com.novosiga.novosiga.dto.AlunoCursoDTO;
 import com.novosiga.novosiga.entity.Aluno;
 import com.novosiga.novosiga.repository.AlunoRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,5 +34,7 @@ public class AlunoService {
         return alunoRepository.findById(id).orElse(null);
     }
 
-    public List<AlunoCursoDTO> listarAlunosPorCurso
+    public List<AlunoCursoDTO> listarAlunosPorCurso() {
+        return alunoRepository.findAlunosComCursos();
+    }
 }

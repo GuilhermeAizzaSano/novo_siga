@@ -6,48 +6,96 @@
 </head>
 <body>
     <div th:fragment="content">
-        <div>
-            <h1>Lista de Cursos</h1>
-            <p>
-                <span th:text="${#lists.size(cursos)}">0</span> cursos encontrados na base.
-            </p>
-            <p>
-                <a th:href="@{/cursos/criar}">Novo Curso</a>
-            </p>
+        <!-- Page Header -->
+        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6 mb-8 pb-6 border-b border-[#3e4656]">
+            <div>
+                <h1 class="text-3xl md:text-4xl font-medium text-white tracking-tight">Lista de Cursos</h1>
+                <p class="mt-2 text-sm text-slate-300">
+                    <span th:text="${#lists.size(cursos)}">0</span> cursos encontrados na base.
+                </p>
+            </div>
+
+            <a th:href="@{/cursos/criar}"
+               class="inline-flex items-center gap-2 px-5 py-2.5 rounded-sm text-sm font-semibold text-slate-900 bg-white hover:bg-slate-100 transition-colors shadow-sm">
+                <i class="ph ph-plus text-sm font-bold"></i>
+                <span>Novo Curso</span>
+            </a>
         </div>
 
-        <div th:if="${not #lists.isEmpty(cursos)}">
-            <table border="1">
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Curso</th>
-                        <th>Descrição</th>
-                        <th>Carga Horária</th>
-                        <th>Ações</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr th:each="curso : ${cursos}">
-                        <td th:text="${curso.idCurso}"></td>
-                        <td th:text="${curso.nomeCurso}"></td>
-                        <td th:text="${curso.descricaoCurso}"></td>
-                        <td th:text="${curso.cargaHorariaCurso} + ' horas'"></td>
-                        <td>
-                            <a th:href="@{/cursos/editar/{id}(id=${curso.idCurso})}">Editar</a>
-                            |
-                            <a th:href="@{/cursos/excluir/{id}(id=${curso.idCurso})}"
-                               onclick="return confirm('Deseja realmente excluir este curso?')">Excluir</a>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
+        <!-- Table Container com estilo refinado da referência -->
+        <div th:if="${not #lists.isEmpty(cursos)}" class="bg-[#242933] border border-[#3e4656] rounded-lg shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-[#3e4656] text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                            <th class="py-4 px-6 w-20">ID</th>
+                            <th class="py-4 px-6">Curso</th>
+                            <th class="py-4 px-6">Descrição</th>
+                            <th class="py-4 px-6">Carga Horária</th>
+                            <th class="py-4 px-6 text-right">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-[#3e4656]/50 text-sm">
+                        <tr th:each="curso : ${cursos}" class="hover:bg-[#2a303c]/60 transition-colors">
+                            <!-- ID numérico puro -->
+                            <td class="py-4 px-6 font-bold text-white font-mono tracking-tight" th:text="${curso.idCurso}"></td>
+
+                            <!-- Curso com Avatar Circular e Nome -->
+                            <td class="py-4 px-6">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-full bg-[#1e232a] border border-[#4d5669] flex items-center justify-center overflow-hidden shrink-0 shadow-sm text-blue-400 font-semibold text-sm">
+                                        <i class="ph ph-graduation-cap text-lg"></i>
+                                    </div>
+                                    <div class="flex flex-col min-w-0">
+                                        <span class="font-semibold text-white truncate" th:text="${curso.nomeCurso}"></span>
+                                        <span class="text-xs text-slate-400 truncate">Graduação Superior</span>
+                                    </div>
+                                </div>
+                            </td>
+
+                            <!-- Descrição -->
+                            <td class="py-4 px-6 text-slate-300 text-xs max-w-xs truncate" th:text="${curso.descricaoCurso}"></td>
+
+                            <!-- Carga Horária em Badge Pílula -->
+                            <td class="py-4 px-6">
+                                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-[#1a1f26] text-slate-200 border border-slate-700 shadow-sm font-mono"
+                                      th:text="${curso.cargaHorariaCurso} + ' horas'">
+                                </span>
+                            </td>
+
+                            <!-- Ações -->
+                            <td class="py-4 px-6 text-right whitespace-nowrap">
+                                <div class="inline-flex items-center gap-2">
+                                    <a th:href="@{/cursos/editar/{id}(id=${curso.idCurso})}"
+                                       class="px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:text-white bg-[#373e4e] hover:bg-[#434b5e] border border-[#4d5669] rounded-md transition-colors inline-flex items-center gap-1.5 shadow-sm">
+                                        <i class="ph ph-pencil-simple text-sm"></i>
+                                        <span>Editar</span>
+                                    </a>
+                                    <a th:href="@{/cursos/excluir/{id}(id=${curso.idCurso})}"
+                                       onclick="return confirm('Deseja realmente excluir este curso?')"
+                                       class="px-2.5 py-1.5 text-xs font-medium text-rose-300 hover:text-rose-200 bg-rose-950/40 hover:bg-rose-900/50 border border-rose-800/60 rounded-md transition-colors inline-flex items-center gap-1.5 shadow-sm">
+                                        <i class="ph ph-trash text-sm"></i>
+                                        <span>Excluir</span>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
         </div>
 
-        <div th:if="${#lists.isEmpty(cursos)}">
-            <h3>Nenhum curso cadastrado</h3>
-            <p>Não existem cursos acadêmicos cadastrados na base.</p>
-            <p><a th:href="@{/cursos/criar}">Cadastrar Curso</a></p>
+        <!-- Empty State -->
+        <div th:if="${#lists.isEmpty(cursos)}" class="py-24 text-center border border-[#3e4656] border-dashed rounded-sm bg-[#2a303c]/40">
+            <h3 class="text-lg font-medium text-white">Nenhum curso cadastrado</h3>
+            <p class="mt-2 text-sm text-slate-300 max-w-sm mx-auto">
+                Não existem cursos acadêmicos cadastrados na base. Cadastre o primeiro curso institucional.
+            </p>
+            <div class="mt-8">
+                <a th:href="@{/cursos/criar}" class="text-sm font-semibold text-white underline underline-offset-4 hover:text-slate-200">
+                    Cadastrar Curso
+                </a>
+            </div>
         </div>
     </div>
 </body>

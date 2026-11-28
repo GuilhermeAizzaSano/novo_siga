@@ -5,68 +5,89 @@
     <title th:text="${disciplina.idDisciplina != null ? 'Editar Disciplina | Novo SIGA' : 'Cadastrar Disciplina | Novo SIGA'}">Cadastrar Disciplina | Novo SIGA</title>
 </head>
 <body>
-    <div th:fragment="content">
-        <div>
-            <p><a th:href="@{/disciplinas/listar}">&larr; Voltar para a lista</a></p>
-            <h1 th:text="${disciplina.idDisciplina != null ? 'Editar Disciplina' : 'Cadastrar Disciplina'}">Cadastrar Disciplina</h1>
+    <div th:fragment="content" class="max-w-3xl">
+        <!-- Breadcrumb / Header Title -->
+        <div class="mb-10">
+            <a th:href="@{/disciplinas/listar}" class="text-sm text-slate-300 hover:text-white mb-3 inline-flex items-center gap-2">
+                <i class="ph ph-arrow-left"></i> Voltar para a lista
+            </a>
+            <h1 class="text-3xl md:text-4xl font-medium text-white tracking-tight" th:text="${disciplina.idDisciplina != null ? 'Editar Disciplina' : 'Cadastrar Disciplina'}">Cadastrar Disciplina</h1>
+            <p class="mt-2 text-sm text-slate-300" th:text="${disciplina.idDisciplina != null ? 'Atualizar informações da disciplina acadêmica.' : 'Inserir nova disciplina acadêmica na base de dados.'}">Inserir nova disciplina acadêmica na base de dados.</p>
         </div>
 
-        <form th:action="@{/disciplinas/salvar}" th:object="${disciplina}" method="post">
+        <form th:action="@{/disciplinas/salvar}" th:object="${disciplina}" method="post" class="space-y-12">
+            <!-- Hidden ID field for update support -->
             <input type="hidden" name="idDisciplina" th:field="*{idDisciplina}">
             
-            <fieldset>
-                <legend>Informações da Disciplina</legend>
+            <section>
+                <h2 class="text-lg font-medium text-white border-b border-[#3e4656] pb-3 mb-6">Informações da Disciplina</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
+                    
+                    <div class="md:col-span-2 space-y-1.5">
+                        <label for="nomeDisciplina" class="block text-sm font-medium text-slate-200">Nome da Disciplina</label>
+                        <input type="text" id="nomeDisciplina" th:field="*{nomeDisciplina}" maxlength="100" required
+                               placeholder="Ex: Estrutura de Dados"
+                               class="w-full px-3.5 py-2.5 bg-[#2a303c] border border-[#4d5669] rounded-sm text-sm text-white placeholder-slate-400 focus:outline-none focus:border-slate-300 focus:ring-1 focus:ring-slate-300 transition-colors">
+                    </div>
 
-                <p>
-                    <label for="nomeDisciplina">Nome da Disciplina:</label><br>
-                    <input type="text" id="nomeDisciplina" th:field="*{nomeDisciplina}" maxlength="100" required placeholder="Ex: Estrutura de Dados">
-                </p>
+                    <div class="space-y-1.5">
+                        <label for="siglaDisciplina" class="block text-sm font-medium text-slate-200">Sigla</label>
+                        <input type="text" id="siglaDisciplina" th:field="*{siglaDisciplina}" maxlength="10" required
+                               placeholder="Ex: ED01"
+                               class="w-full px-3.5 py-2.5 bg-[#2a303c] border border-[#4d5669] rounded-sm text-sm text-white placeholder-slate-400 focus:outline-none focus:border-slate-300 focus:ring-1 focus:ring-slate-300 transition-colors uppercase font-mono">
+                    </div>
 
-                <p>
-                    <label for="siglaDisciplina">Sigla:</label><br>
-                    <input type="text" id="siglaDisciplina" th:field="*{siglaDisciplina}" maxlength="10" required placeholder="Ex: ED01">
-                </p>
+                    <div class="space-y-1.5">
+                        <label for="cargaHorariaDisciplina" class="block text-sm font-medium text-slate-200">Carga Horária (horas)</label>
+                        <input type="number" id="cargaHorariaDisciplina" th:field="*{cargaHorariaDisciplina}" min="1" required
+                               placeholder="Ex: 80"
+                               class="w-full px-3.5 py-2.5 bg-[#2a303c] border border-[#4d5669] rounded-sm text-sm text-white placeholder-slate-400 focus:outline-none focus:border-slate-300 focus:ring-1 focus:ring-slate-300 transition-colors font-mono">
+                    </div>
 
-                <p>
-                    <label for="cargaHorariaDisciplina">Carga Horária (horas):</label><br>
-                    <input type="number" id="cargaHorariaDisciplina" th:field="*{cargaHorariaDisciplina}" min="1" required placeholder="Ex: 80">
-                </p>
+                    <!-- Datalist de Curso vinculado à disciplina -->
+                    <div class="space-y-1.5">
+                        <label for="curso-input" class="block text-sm font-medium text-slate-200">Curso</label>
+                        <input type="text" id="curso-input" list="lista-cursos" placeholder="Digite ou selecione um curso..."
+                               th:value="${disciplina.curso != null} ? ${disciplina.curso.nomeCurso} : ''"
+                               class="w-full px-3.5 py-2.5 bg-[#2a303c] border border-[#4d5669] rounded-sm text-sm text-white placeholder-slate-400 focus:outline-none focus:border-slate-300 focus:ring-1 focus:ring-slate-300 transition-colors">
+                        <input type="hidden" id="curso" name="curso" th:value="${disciplina.curso != null} ? ${disciplina.curso.idCurso} : ''">
+                        <datalist id="lista-cursos">
+                            <option th:each="c : ${cursos}"
+                                    th:data-id="${c.idCurso}"
+                                    th:value="${c.nomeCurso}">
+                            </option>
+                        </datalist>
+                    </div>
 
-                <p>
-                    <label for="curso-input">Curso:</label><br>
-                    <input type="text" id="curso-input" list="lista-cursos" placeholder="Digite ou selecione um curso..."
-                           th:value="${disciplina.curso != null} ? ${disciplina.curso.nomeCurso} : ''">
-                    <input type="hidden" id="curso" name="curso" th:value="${disciplina.curso != null} ? ${disciplina.curso.idCurso} : ''">
-                    <datalist id="lista-cursos">
-                        <option th:each="c : ${cursos}"
-                                th:data-id="${c.idCurso}"
-                                th:value="${c.nomeCurso}">
-                        </option>
-                    </datalist>
-                </p>
+                    <!-- Datalist de Professor que leciona a disciplina -->
+                    <div class="space-y-1.5">
+                        <label for="professor-input" class="block text-sm font-medium text-slate-200">Professor Responsável</label>
+                        <input type="text" id="professor-input" list="lista-professores" placeholder="Digite ou selecione um professor..."
+                               th:value="${disciplina.professor != null} ? ${disciplina.professor.nomeProfessor} : ''"
+                               class="w-full px-3.5 py-2.5 bg-[#2a303c] border border-[#4d5669] rounded-sm text-sm text-white placeholder-slate-400 focus:outline-none focus:border-slate-300 focus:ring-1 focus:ring-slate-300 transition-colors">
+                        <input type="hidden" id="professor" name="professor" th:value="${disciplina.professor != null} ? ${disciplina.professor.idProfessor} : ''">
+                        <datalist id="lista-professores">
+                            <option th:each="p : ${professores}"
+                                    th:data-id="${p.idProfessor}"
+                                    th:value="${p.nomeProfessor}">
+                            </option>
+                        </datalist>
+                    </div>
+                </div>
+            </section>
 
-                <p>
-                    <label for="professor-input">Professor Responsável:</label><br>
-                    <input type="text" id="professor-input" list="lista-professores" placeholder="Digite ou selecione um professor..."
-                           th:value="${disciplina.professor != null} ? ${disciplina.professor.nomeProfessor} : ''">
-                    <input type="hidden" id="professor" name="professor" th:value="${disciplina.professor != null} ? ${disciplina.professor.idProfessor} : ''">
-                    <datalist id="lista-professores">
-                        <option th:each="p : ${professores}"
-                                th:data-id="${p.idProfessor}"
-                                th:value="${p.nomeProfessor}">
-                        </option>
-                    </datalist>
-                </p>
-            </fieldset>
-
-            <p>
-                <a th:href="@{/disciplinas/listar}">Cancelar</a>
-                <button type="submit">Salvar Disciplina</button>
-            </p>
+            <!-- Actions -->
+            <div class="pt-8 border-t border-[#3e4656] flex items-center justify-between">
+                <a th:href="@{/disciplinas/listar}" class="text-sm font-medium text-slate-300 hover:text-white">Cancelar</a>
+                <button type="submit" class="px-5 py-2.5 bg-white hover:bg-slate-100 text-slate-900 text-sm font-semibold rounded-sm transition-colors shadow-sm cursor-pointer">
+                    Salvar Disciplina
+                </button>
+            </div>
         </form>
 
         <script>
             document.addEventListener('DOMContentLoaded', function() {
+                // Sincronização Datalist Curso -> Input Hidden
                 const cursoInput = document.getElementById('curso-input');
                 const cursoHidden = document.getElementById('curso');
                 const listaCursos = document.getElementById('lista-cursos');
@@ -83,6 +104,7 @@
                     });
                 }
 
+                // Sincronização Datalist Professor -> Input Hidden
                 const profInput = document.getElementById('professor-input');
                 const profHidden = document.getElementById('professor');
                 const listaProfessores = document.getElementById('lista-professores');

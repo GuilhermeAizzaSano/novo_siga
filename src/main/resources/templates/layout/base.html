@@ -4,31 +4,152 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title th:replace="${title}">Novo SIGA</title>
+
+    <!-- Geist Sans Typography -->
+    <link href="https://cdn.jsdelivr.net/npm/geist@1.0.3/dist/fonts/geist-sans/style.css" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Geist Sans"', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <style>
+        body { font-family: '"Geist Sans"', system-ui, sans-serif; }
+    </style>
 </head>
-<body>
-    <header>
-        <h2>Novo SIGA - Portal Acadêmico</h2>
-        <nav>
-            <ul>
-                <li><a th:href="@{/novosiga}">Início</a></li>
-                <li><a th:href="@{/alunos/listar}">Alunos</a></li>
-                <li><a th:href="@{/professores/listar}">Professores</a></li>
-                <li><a th:href="@{/cursos/listar}">Cursos</a></li>
-                <li><a th:href="@{/disciplinas/listar}">Disciplinas</a></li>
-                <li><a th:href="@{/produtos/listar}">Produtos</a></li>
-                <li><a th:href="@{/pedidos/listar}">Pedidos</a></li>
-            </ul>
-        </nav>
-        <hr>
-    </header>
+<body class="bg-[#1e232a] text-slate-100 antialiased min-h-screen flex selection:bg-slate-200 selection:text-slate-900">
 
-    <main>
-        <div th:replace="${content}"></div>
-    </main>
+    <!-- Sidebar lateral retrátil no hover -->
+    <aside id="main-sidebar"
+           class="group fixed left-0 top-0 z-50 h-full border-r border-[#3e4656] bg-[#242933] text-slate-300 transition-all duration-300 ease-out w-[3.25rem] hover:w-60 shadow-xl overflow-x-hidden flex flex-col">
+        
+        <!-- Header da Sidebar / Organização -->
+        <div class="h-14 shrink-0 border-b border-[#3e4656] flex items-center px-3 gap-3 overflow-hidden">
+            <div class="w-7 h-7 rounded bg-blue-600/20 text-blue-400 flex items-center justify-center font-bold text-sm shrink-0">
+                NS
+            </div>
+            <div class="flex flex-col min-w-0 opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap">
+                <span class="text-sm font-semibold text-white truncate">Novo SIGA</span>
+                <span class="text-[11px] text-slate-400 truncate">Portal Acadêmico</span>
+            </div>
+        </div>
 
-    <footer>
-        <hr>
-        <p>Novo SIGA &mdash; Sistema de Gestão Acadêmica</p>
-    </footer>
+        <!-- Navegação / Links da Navbar local -->
+        <div class="flex-1 overflow-y-auto overflow-x-hidden py-3 px-2 space-y-1">
+            <a th:href="@{/novosiga}"
+               th:class="${activePage == 'home'} ? 'flex items-center h-9 px-2 rounded-md bg-[#373e4e] text-white border border-[#4d5669] transition-colors gap-3' : 'flex items-center h-9 px-2 rounded-md hover:bg-[#373e4e]/60 hover:text-white transition-colors gap-3'">
+                <i class="ph ph-squares-four text-lg shrink-0"></i>
+                <span class="text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap">Início</span>
+            </a>
+
+            <div class="my-2 border-t border-[#3e4656]"></div>
+
+            <a th:href="@{/alunos/listar}"
+               th:class="${activePage == 'aluno-listar' || activePage == 'aluno-criar'} ? 'flex items-center h-9 px-2 rounded-md bg-[#373e4e] text-white border border-[#4d5669] transition-colors gap-3' : 'flex items-center h-9 px-2 rounded-md hover:bg-[#373e4e]/60 hover:text-white transition-colors gap-3'">
+                <i class="ph ph-user text-lg shrink-0"></i>
+                <span class="text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap">Alunos</span>
+            </a>
+
+            <a th:href="@{/alunos/por-curso}"
+               th:class="${activePage == 'aluno-por-curso'} ? 'flex items-center h-9 px-2 rounded-md bg-[#373e4e] text-white border border-[#4d5669] transition-colors gap-3' : 'flex items-center h-9 px-2 rounded-md hover:bg-[#373e4e]/60 hover:text-white transition-colors gap-3'">
+                <i class="ph ph-users-three text-lg shrink-0"></i>
+                <span class="text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap">Alunos por Curso</span>
+            </a>
+
+            <a th:href="@{/professores/listar}"
+               th:class="${activePage == 'professor-listar' || activePage == 'professor-criar'} ? 'flex items-center h-9 px-2 rounded-md bg-[#373e4e] text-white border border-[#4d5669] transition-colors gap-3' : 'flex items-center h-9 px-2 rounded-md hover:bg-[#373e4e]/60 hover:text-white transition-colors gap-3'">
+                <i class="ph ph-chalkboard-teacher text-lg shrink-0"></i>
+                <span class="text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap">Professores</span>
+            </a>
+
+            <a th:href="@{/cursos/listar}"
+               th:class="${activePage == 'curso-listar' || activePage == 'curso-criar'} ? 'flex items-center h-9 px-2 rounded-md bg-[#373e4e] text-white border border-[#4d5669] transition-colors gap-3' : 'flex items-center h-9 px-2 rounded-md hover:bg-[#373e4e]/60 hover:text-white transition-colors gap-3'">
+                <i class="ph ph-graduation-cap text-lg shrink-0"></i>
+                <span class="text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap">Cursos</span>
+            </a>
+
+            <a th:href="@{/disciplinas/listar}"
+               th:class="${activePage == 'disciplina-listar' || activePage == 'disciplina-criar'} ? 'flex items-center h-9 px-2 rounded-md bg-[#373e4e] text-white border border-[#4d5669] transition-colors gap-3' : 'flex items-center h-9 px-2 rounded-md hover:bg-[#373e4e]/60 hover:text-white transition-colors gap-3'">
+                <i class="ph ph-books text-lg shrink-0"></i>
+                <span class="text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap">Disciplinas</span>
+            </a>
+
+            <div class="my-2 border-t border-[#3e4656]"></div>
+
+            <a th:href="@{/produtos/listar}"
+               th:class="${activePage == 'produto-listar' || activePage == 'produto-criar'} ? 'flex items-center h-9 px-2 rounded-md bg-[#373e4e] text-white border border-[#4d5669] transition-colors gap-3' : 'flex items-center h-9 px-2 rounded-md hover:bg-[#373e4e]/60 hover:text-white transition-colors gap-3'">
+                <i class="ph ph-package text-lg shrink-0"></i>
+                <span class="text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap">Produtos</span>
+            </a>
+
+            <a th:href="@{/pedidos/listar}"
+               th:class="${activePage == 'pedido-listar' || activePage == 'pedido-criar'} ? 'flex items-center h-9 px-2 rounded-md bg-[#373e4e] text-white border border-[#4d5669] transition-colors gap-3' : 'flex items-center h-9 px-2 rounded-md hover:bg-[#373e4e]/60 hover:text-white transition-colors gap-3'">
+                <i class="ph ph-shopping-cart text-lg shrink-0"></i>
+                <span class="text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap">Pedidos</span>
+            </a>
+
+            <div class="my-2 border-t border-[#3e4656]"></div>
+
+            <a th:href="@{/relatorios/alunos}"
+               th:class="${activePage == 'relatorio-alunos'} ? 'flex items-center h-9 px-2 rounded-md bg-[#373e4e] text-white border border-[#4d5669] transition-colors gap-3' : 'flex items-center h-9 px-2 rounded-md hover:bg-[#373e4e]/60 hover:text-white transition-colors gap-3'">
+                <i class="ph ph-file-pdf text-lg shrink-0"></i>
+                <span class="text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap">Relatórios</span>
+            </a>
+        </div>
+
+        <!-- Footer da Sidebar / Perfil do Usuário -->
+        <div class="shrink-0 p-2 border-t border-[#3e4656] bg-[#20252e]">
+            <div class="flex items-center gap-2.5 px-1 py-1 rounded-md">
+                <div class="w-7 h-7 rounded-full bg-slate-700 text-slate-200 font-semibold text-xs flex items-center justify-center shrink-0">
+                    AD
+                </div>
+                <div class="flex flex-col min-w-0 opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap">
+                    <span class="text-xs font-medium text-slate-200 truncate">Administrador</span>
+                    <span class="text-[10px] text-slate-400 truncate">admin@novosiga.edu</span>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Estrutura Principal com recuo para a Sidebar colapsada -->
+    <div class="flex-1 flex flex-col min-w-0 pl-[3.25rem] min-h-screen">
+        <!-- Top Institutional Minimal Header (Oculto na home para tela cheia imersiva) -->
+        <header th:if="${activePage != 'home'}"
+                class="h-14 border-b border-[#3e4656] bg-[#242933]/70 backdrop-blur sticky top-0 z-30 px-6 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <span class="text-sm font-semibold text-white">Portal SIGA</span>
+                <span class="text-xs text-slate-400">&bull; Módulo Administrativo</span>
+            </div>
+            <div class="text-xs text-slate-400">
+                Sessão Ativa
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main th:class="${activePage == 'home'} ? 'flex-1 w-full h-screen p-0 m-0 overflow-hidden flex flex-col' : 'flex-1 max-w-6xl w-full mx-auto px-6 py-8 md:py-10'">
+            <div th:replace="${content}"></div>
+        </main>
+
+        <!-- Institutional Footer (Oculto na home) -->
+        <footer th:if="${activePage != 'home'}"
+                class="border-t border-[#3e4656] bg-[#242933] mt-auto">
+            <div class="max-w-6xl mx-auto px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+                <span>Novo SIGA &mdash; Sistema de Gestão Acadêmica</span>
+                <span>Módulo Discente</span>
+            </div>
+        </footer>
+    </div>
 </body>
 </html>

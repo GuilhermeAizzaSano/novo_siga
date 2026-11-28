@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recursos de Encontrabilidade — Novo SIGA</title>
+    <link href="https://cdn.jsdelivr.net/npm/geist@1.0.3/dist/fonts/geist-sans/style.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        :root {
+            --bg-base: #161a20;
+            --bg-surface: #1e232a;
+            --bg-card: #242933;
+            --bg-code: #14181f;
+            --border: #3e4656;
+            --border-strong: #4d5669;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --accent-blue: #3b82f6;
+            --accent-blue-soft: rgba(59, 130, 246, 0.14);
+            --accent-emerald: #10b981;
+            --accent-emerald-soft: rgba(16, 185, 129, 0.14);
+            --accent-amber: #f59e0b;
+            --accent-rose: #f43f5e;
+            --font-sans: 'Geist Sans', system-ui, -apple-system, sans-serif;
+            --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: var(--bg-base);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-emerald));
+            transition: width 0.3s ease;
+            z-index: 1000;
+        }
+
+        .slide-deck {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        @media (min-width: 769px) {
+            .slide-deck {
+                max-width: calc(100vh * 16 / 9);
+                max-height: calc(100vw * 9 / 16);
+                margin: auto;
+                position: absolute;
+                inset: 0;
+                box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55);
+            }
+        }
+
+        .slide {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 44px 56px 68px;
+            background: radial-gradient(circle at top right, rgba(59, 130, 246, 0.09), transparent 48%), var(--bg-surface);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease;
+            overflow: hidden;
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .slide-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 14px;
+            margin-bottom: 24px;
+            flex-shrink: 0;
+        }
+
+        .kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--accent-blue);
+        }
+
+        .slide-tag {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+
+        .slide-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 20px;
+            min-height: 0;
+        }
+
+        h1 {
+            font-size: clamp(34px, 4.4vw, 56px);
+            line-height: 1.08;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+        }
+
+        h2 {
+            font-size: clamp(24px, 2.6vw, 34px);
+            line-height: 1.15;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+        }
+
+        h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+        }
+
+        p {
+            font-size: 15px;
+            line-height: 1.55;
+            color: var(--text-secondary);
+        }
+
+        .lead {
+            font-size: 17px;
+            color: var(--text-secondary);
+            max-width: 760px;
+        }
+
+        .accent-text {
+            background: linear-gradient(135deg, #60a5fa, #34d399);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            align-items: stretch;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            align-items: stretch;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .card-highlight {
+            border-color: rgba(59, 130, 246, 0.55);
+            background: linear-gradient(180deg, rgba(59, 130, 246, 0.08), var(--bg-card) 55%);
+        }
+
+        .icon-badge {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            background: var(--accent-blue-soft);
+            color: #60a5fa;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 19px;
+            flex-shrink: 0;
+        }
+
+        .icon-badge.emerald {
+            background: var(--accent-emerald-soft);
+            color: #34d399;
+        }
+
+        .icon-badge.amber {
+            background: rgba(245, 158, 11, 0.14);
+            color: #fbbf24;
+        }
+
+        ul.clean-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        ul.clean-list li {
+            font-size: 14px;
+            line-height: 1.45;
+            color: var(--text-secondary);
+            padding-left: 18px;
+            position: relative;
+        }
+
+        ul.clean-list li::before {
+            content: "▸";
+            position: absolute;
+            left: 0;
+            color: var(--accent-blue);
+            font-weight: bold;
+        }
+
+        pre {
+            background: var(--bg-code);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 14px 16px;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            line-height: 1.5;
+            color: #e2e8f0;
+            overflow: hidden;
+            white-space: pre-wrap;
+        }
+
+        code {
+            font-family: var(--font-mono);
+            font-size: 0.9em;
+            background: rgba(148, 163, 184, 0.14);
+            padding: 1px 5px;
+            border-radius: 4px;
+            color: #93c5fd;
+        }
+
+        pre code {
+            background: transparent;
+            padding: 0;
+            color: inherit;
+        }
+
+        .kw { color: #93c5fd; }
+        .str { color: #6ee7b7; }
+        .ann { color: #fcd34d; }
+        .cmt { color: #64748b; }
+
+        .metric-value {
+            font-size: 32px;
+            font-weight: 800;
+            font-family: var(--font-mono);
+            color: var(--text-primary);
+            line-height: 1.1;
+        }
+
+        .metric-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            line-height: 1.35;
+        }
+
+        .pill-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .pill {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            background: var(--bg-surface);
+            border: 1px solid var(--border-strong);
+            padding: 5px 10px;
+            border-radius: 999px;
+        }
+
+        /* Mockup da Barra de Pesquisa no Slide 6 */
+        .ui-mockup {
+            background: #1e232a;
+            border: 1px solid var(--border-strong);
+            border-radius: 10px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .mockup-bar {
+            display: grid;
+            grid-template-columns: 2.2fr 1.2fr 0.8fr 0.8fr 0.7fr;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .mockup-input {
+            background: #14181f;
+            border: 1px solid #4d5669;
+            border-radius: 4px;
+            padding: 8px 10px;
+            font-size: 12px;
+            color: #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .mockup-btn {
+            background: #2563eb;
+            color: #fff;
+            border-radius: 4px;
+            padding: 8px 10px;
+            font-size: 12px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .mockup-dropdown {
+            width: 56%;
+            background: #14181f;
+            border: 1px solid #4d5669;
+            border-radius: 6px;
+            overflow: hidden;
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45);
+        }
+
+        .mockup-item {
+            padding: 9px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(62, 70, 86, 0.5);
+            font-size: 12px;
+        }
+
+        .mockup-item.highlighted {
+            background: #2a303c;
+        }
+
+        .mockup-item:last-child {
+            border-bottom: none;
+        }
+
+        .price-badge {
+            font-family: var(--font-mono);
+            font-weight: 700;
+            color: #34d399;
+        }
+
+        .compare-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13.5px;
+        }
+
+        .compare-table th, .compare-table td {
+            text-align: left;
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .compare-table th {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+            background: var(--bg-card);
+        }
+
+        .compare-table td {
+            color: var(--text-secondary);
+        }
+
+        .bad { color: #fda4af; }
+        .good { color: #6ee7b7; font-weight: 500; }
+
+        /* Cover specific */
+        .cover-layout {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 100%;
+        }
+
+        .cover-accent {
+            width: 72px;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-emerald));
+            border-radius: 2px;
+            margin: 18px 0;
+        }
+
+        .cover-meta {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            border-top: 1px solid var(--border);
+            padding-top: 18px;
+        }
+
+        .meta-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .meta-value {
+            font-size: 13.5px;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        /* Navigation Controls */
+        .nav-controls {
+            position: fixed;
+            bottom: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: rgba(22, 26, 32, 0.88);
+            border: 1px solid var(--border);
+            backdrop-filter: blur(8px);
+            padding: 6px 14px;
+            border-radius: 999px;
+            z-index: 1000;
+        }
+
+        .nav-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+
+        .nav-btn:hover { background: #373e4e; }
+
+        .pdf-btn {
+            background: var(--accent-blue);
+            border: none;
+            color: #fff;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: var(--font-sans);
+        }
+
+        .pdf-btn:hover { background: #2563eb; }
+
+        .slide-counter {
+            color: var(--text-muted);
+            font-size: 12px;
+            font-family: var(--font-mono);
+            min-width: 48px;
+            text-align: center;
+        }
+
+        /* Print / Export to PDF (16:9 exact pages) */
+        @page {
+            size: 1280px 720px;
+            margin: 0;
+        }
+
+        @media print {
+            body {
+                overflow: visible;
+                background: var(--bg-surface);
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .progress-bar, .nav-controls {
+                display: none !important;
+            }
+            .slide-deck {
+                position: static;
+                max-width: none;
+                max-height: none;
+                width: 1280px;
+                height: auto;
+                overflow: visible;
+                box-shadow: none;
+            }
+            .slide {
+                position: relative;
+                width: 1280px;
+                height: 720px;
+                opacity: 1 !important;
+                visibility: visible !important;
+                page-break-after: always;
+                break-after: page;
+            }
+            .slide:last-child {
+                page-break-after: auto;
+                break-after: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="progress-bar" id="progressBar"></div>
+
+    <div class="slide-deck">
+
+        <!-- SLIDE 1: CAPA -->
+        <section class="slide active">
+            <div class="cover-layout">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span class="kicker"><i class="ph ph-compass"></i> Projeto de Encontrabilidade • Avaliação Final</span>
+                    <span class="slide-tag">FATEC Jales • Sistemas para Internet</span>
+                </div>
+
+                <div>
+                    <h1>Recursos de Encontrabilidade no <span class="accent-text">Novo SIGA</span></h1>
+                    <div class="cover-accent"></div>
+                    <p class="lead">
+                        Evolução do catálogo de produtos com <strong>Campo de Pesquisa</strong>, <strong>Filtros Facetados (Marca e Preço)</strong> e <strong>Sugestões de Busca em Tempo Real</strong>.
+                    </p>
+                </div>
+
+                <div class="cover-meta">
+                    <div>
+                        <div class="meta-title">Integrante</div>
+                        <div class="meta-value">Guilherme Aizza Sano</div>
+                    </div>
+                    <div>
+                        <div class="meta-title">Stack Principal</div>
+                        <div class="meta-value">Java 17 • Spring Boot 3.4 • PostgreSQL • Thymeleaf</div>
+                    </div>
+                    <div>
+                        <div class="meta-title">Repositório</div>
+                        <div class="meta-value">github.com/GuilhermeAizzaSano/novo_siga</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 2: 1. APRESENTAÇÃO DO PROJETO -->
+        <section class="slide">
+            <div class="slide-header">
+                <span class="kicker"><i class="ph ph-squares-four"></i> 1. Apresentação do Projeto</span>
+                <span class="slide-tag">Contexto &amp; Finalidade</span>
+            </div>
+            <div class="slide-body">
+                <h2>O que é o Novo SIGA e qual problema precisávamos resolver?</h2>
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="icon-badge"><i class="ph ph-graduation-cap"></i></div>
+                        <h3>Finalidade do Sistema</h3>
+                        <p>Aplicação Web institucional desenvolvida em Spring Boot + PostgreSQL que integra gestão acadêmica (alunos, cursos, professores, disciplinas) e um <strong>módulo comercial de Produtos e Pedidos</strong> com carrinho de itens, cálculo de subtotais e totalizador.</p>
+                        <div class="pill-row" style="margin-top: 6px;">
+                            <span class="pill">/produtos/listar</span>
+                            <span class="pill">/produtos/criar</span>
+                            <span class="pill">/pedidos/criar</span>
+                        </div>
+                    </div>
+                    <div class="card" style="border-color: rgba(244, 63, 94, 0.4);">
+                        <div class="icon-badge" style="background: rgba(244, 63, 94, 0.14); color: #fda4af;"><i class="ph ph-warning-circle"></i></div>
+                        <h3>Gargalo Original de Encontrabilidade</h3>
+                        <ul class="clean-list">
+                            <li>A rota <code>GET /produtos/listar</code> executava apenas <code>produtoService.findAll()</code>.</li>
+                            <li>Todos os itens eram exibidos em uma única tabela sem mecanismo de busca.</li>
+                            <li>Impossível filtrar por <strong>marca</strong> ou <strong>faixa de preço</strong>, apesar de os campos já existirem no banco.</li>
+                            <li>À medida que o catálogo cresce, localizar um produto específico exige varredura manual.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 3: 2. RECURSOS ESCOLHIDOS -->
+        <section class="slide">
+            <div class="slide-header">
+                <span class="kicker"><i class="ph ph-target"></i> 2. Recursos Escolhidos</span>
+                <span class="slide-tag">Combo 1 + 3 + 8</span>
+            </div>
+            <div class="slide-body">
+                <h2>Por que escolhemos Pesquisa + Filtros + Sugestões de Busca?</h2>
+                <p>O enunciado exige pelo menos 2 recursos. Implementamos <strong>3 recursos integrados</strong> no módulo de Produtos, cobrindo os três perfis de busca em e-commerce sem alterar o schema do banco.</p>
+                <div class="grid-3">
+                    <div class="card card-highlight">
+                        <div class="icon-badge"><i class="ph ph-magnifying-glass"></i></div>
+                        <h3>1. Campo de Pesquisa</h3>
+                        <p><strong>Busca direta:</strong> localiza produtos por palavra-chave em <code>descricao</code>, <code>marca</code> ou <code>modelo</code>, ignorando maiúsculas/minúsculas.</p>
+                    </div>
+                    <div class="card card-highlight">
+                        <div class="icon-badge emerald"><i class="ph ph-funnel"></i></div>
+                        <h3>3. Filtros de Pesquisa</h3>
+                        <p><strong>Busca exploratória:</strong> refina resultados cumulativamente por <code>marca</code> (dinâmica do banco) e faixa de preço (<code>minPreco</code> / <code>maxPreco</code>).</p>
+                    </div>
+                    <div class="card card-highlight">
+                        <div class="icon-badge amber"><i class="ph ph-sparkle"></i></div>
+                        <h3>8. Sugestões de Busca</h3>
+                        <p><strong>Busca assistida:</strong> autocomplete em tempo real enquanto o usuário digita, exibindo miniatura, marca/modelo e preço antes do envio.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 4: 3. PRIMEIRO RECURSO (PESQUISA + FILTROS) -->
+        <section class="slide">
+            <div class="slide-header">
+                <span class="kicker"><i class="ph ph-funnel"></i> 3. Campo de Pesquisa &amp; Filtros Dinâmicos</span>
+                <span class="slide-tag">Backend • Spring Data JPA Specifications</span>
+            </div>
+            <div class="slide-body">
+                <h2>Busca textual combinada com marca e faixa de preço</h2>
+                <div class="grid-2">
+                    <div class="card">
+                        <h3>Como Funciona</h3>
+                        <ul class="clean-list">
+                            <li>Rota <code>GET /produtos/listar</code> aceita <code>termo</code>, <code>marca</code>, <code>minPreco</code> e <code>maxPreco</code> como query params opcionais (URL compartilhável).</li>
+                            <li><code>ProdutoRepository</code> estende <code>JpaSpecificationExecutor&lt;Produto&gt;</code>, gerando SQL dinâmico somente com os filtros preenchidos.</li>
+                            <li>Select de marcas populado por <code>SELECT DISTINCT p.marca</code> ordenado alfabeticamente.</li>
+                            <li><strong>UX resiliente:</strong> se o usuário digitar <code>minPreco &gt; maxPreco</code>, o serviço inverte os limites automaticamente.</li>
+                        </ul>
+                    </div>
+                    <pre><code><span class="cmt">// ProdutoService.java — Composição dinâmica sem boilerplate</span>
+<span class="ann">@Transactional</span>(readOnly = <span class="kw">true</span>)
+<span class="kw">public</span> List&lt;Produto&gt; buscarComFiltros(
+        String termo, String marca, BigDecimal minPreco, BigDecimal maxPreco) {
+    <span class="kw">if</span> (min != <span class="kw">null</span> &amp;&amp; max != <span class="kw">null</span> &amp;&amp; min.compareTo(max) &gt; 0) {
+        BigDecimal temp = min; min = max; max = temp;
+    }
+    Specification&lt;Produto&gt; spec = (root, query, cb) -&gt; {
+        List&lt;Predicate&gt; p = <span class="kw">new</span> ArrayList&lt;&gt;();
+        <span class="kw">if</span> (termo != <span class="kw">null</span> &amp;&amp; !termo.isBlank()) {
+            String like = <span class="str">"%"</span> + termo.trim().toLowerCase() + <span class="str">"%"</span>;
+            p.add(cb.or(
+                cb.like(cb.lower(root.get(<span class="str">"descricao"</span>)), like),
+                cb.like(cb.lower(root.get(<span class="str">"marca"</span>)), like),
+                cb.like(cb.lower(root.get(<span class="str">"modelo"</span>)), like)));
+        }
+        <span class="kw">if</span> (marca != <span class="kw">null</span> &amp;&amp; !marca.isBlank())
+            p.add(cb.equal(cb.lower(root.get(<span class="str">"marca"</span>)), marca.trim().toLowerCase()));
+        <span class="kw">if</span> (minEfetivo != <span class="kw">null</span>) p.add(cb.greaterThanOrEqualTo(root.get(<span class="str">"valor"</span>), minEfetivo));
+        <span class="kw">if</span> (maxEfetivo != <span class="kw">null</span>) p.add(cb.lessThanOrEqualTo(root.get(<span class="str">"valor"</span>), maxEfetivo));
+        <span class="kw">return</span> cb.and(p.toArray(Predicate[]::<span class="kw">new</span>));
+    };
+    <span class="kw">return</span> produtoRepository.findAll(spec, Sort.by(<span class="str">"descricao"</span>).ascending());
+}</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 5: 4. SEGUNDO RECURSO (SUGESTÕES DE BUSCA) -->
+        <section class="slide">
+            <div class="slide-header">
+                <span class="kicker"><i class="ph ph-sparkle"></i> 4. Sugestões de Busca (Autocomplete)</span>
+                <span class="slide-tag">REST JSON + Java Record + Fetch API</span>
+            </div>
+            <div class="slide-body">
+                <h2>Feedback instantâneo sem trafegar imagens binárias no JSON</h2>
+                <div class="grid-2">
+                    <div class="card">
+                        <h3>Arquitetura Assíncrona</h3>
+                        <ul class="clean-list">
+                            <li>Dispara a partir de <strong>2 caracteres</strong> com <code>debounce</code> de <code>250ms</code>.</li>
+                            <li>Usa <code>AbortController</code> para cancelar requisições obsoletas durante digitação rápida.</li>
+                            <li>Endpoint <code>GET /produtos/sugestoes?termo=...</code> retorna no máximo <strong>5 itens</strong> (<code>PageRequest.of(0, 5)</code>).</li>
+                            <li>Java 17 <code>record ProdutoSugestaoDTO</code> envia apenas metadados + flag <code>temImagem</code> (evita serializar <code>@Lob byte[]</code>).</li>
+                            <li>Navegação completa por mouse e teclado (<code>↑</code>, <code>↓</code>, <code>Enter</code>, <code>Esc</code>) e renderização segura via <code>textContent</code> (anti-XSS).</li>
+                        </ul>
+                    </div>
+                    <pre><code><span class="cmt">// ProdutoSugestaoDTO.java (Java 17 record)</span>
+<span class="kw">public record</span> ProdutoSugestaoDTO(
+    Integer idProduto, String descricao, String marca,
+    String modelo, BigDecimal valor, <span class="kw">boolean</span> temImagem
+) {}
+
+<span class="cmt">// ProdutoRepository.java — Projeção JPQL enxuta</span>
+<span class="ann">@Query</span>(<span class="str">"""
+    SELECT new com.novosiga.novosiga.dto.ProdutoSugestaoDTO(
+        p.idProduto, p.descricao, p.marca, p.modelo, p.valor,
+        CASE WHEN p.imagem IS NOT NULL THEN true ELSE false END)
+    FROM Produto p
+    WHERE LOWER(p.descricao) LIKE :padrao
+       OR LOWER(p.marca) LIKE :padrao
+       OR LOWER(p.modelo) LIKE :padrao
+    ORDER BY p.descricao ASC
+"""</span>)
+List&lt;ProdutoSugestaoDTO&gt; buscarSugestoes(
+    <span class="ann">@Param</span>(<span class="str">"padrao"</span>) String padrao, Pageable pageable);</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 6: INTEGRAÇÃO VISUAL & ROTEIRO DE DEMO -->
+        <section class="slide">
+            <div class="slide-header">
+                <span class="kicker"><i class="ph ph-desktop"></i> Experiência Integrada &amp; Demonstração</span>
+                <span class="slide-tag">Tela /produtos/listar</span>
+            </div>
+            <div class="slide-body">
+                <h2>Barra Unificada de Encontrabilidade</h2>
+                <div class="ui-mockup">
+                    <div class="mockup-bar">
+                        <div class="mockup-input" style="border-color: #60a5fa;">
+                            <i class="ph ph-magnifying-glass" style="color:#94a3b8;"></i>
+                            <span>note<span style="color:#60a5fa;">|</span></span>
+                        </div>
+                        <div class="mockup-input"><span>Marca: Dell</span></div>
+                        <div class="mockup-input" style="font-family:var(--font-mono);"><span>2000</span></div>
+                        <div class="mockup-input" style="font-family:var(--font-mono);"><span>5000</span></div>
+                        <div class="mockup-btn">Filtrar</div>
+                    </div>
+                    <div class="mockup-dropdown">
+                        <div class="mockup-item highlighted">
+                            <div>
+                                <div style="font-weight:600; color:#fff;">Notebook Dell Inspiron 15</div>
+                                <div style="font-size:11px; color:#94a3b8;">Dell • i15-3520</div>
+                            </div>
+                            <span class="price-badge">R$ 3.599,00</span>
+                        </div>
+                        <div class="mockup-item">
+                            <div>
+                                <div style="font-weight:600; color:#fff;">Notebook Dell Latitude 5440</div>
+                                <div style="font-size:11px; color:#94a3b8;">Dell • 5440-BR</div>
+                            </div>
+                            <span class="price-badge">R$ 4.890,00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-4">
+                    <div class="card" style="padding:14px;">
+                        <strong style="font-size:13px; color:#60a5fa;">Passo 1 • Autocomplete</strong>
+                        <p style="font-size:12px;">Digitar 2+ letras e mostrar o dropdown com preço e navegação por teclado.</p>
+                    </div>
+                    <div class="card" style="padding:14px;">
+                        <strong style="font-size:13px; color:#34d399;">Passo 2 • Pesquisa</strong>
+                        <p style="font-size:12px;">Selecionar ou buscar por termo e mostrar URL + contador atualizados.</p>
+                    </div>
+                    <div class="card" style="padding:14px;">
+                        <strong style="font-size:13px; color:#fbbf24;">Passo 3 • Filtros</strong>
+                        <p style="font-size:12px;">Combinar marca + faixa de preço (incluindo min &gt; max invertido).</p>
+                    </div>
+                    <div class="card" style="padding:14px;">
+                        <strong style="font-size:13px; color:#cbd5e1;">Passo 4 • Empty State</strong>
+                        <p style="font-size:12px;">Testar busca sem retorno e clicar em <em>Limpar filtros</em>.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 7: 5. TECNOLOGIAS UTILIZADAS -->
+        <section class="slide">
+            <div class="slide-header">
+                <span class="kicker"><i class="ph ph-stack"></i> 5. Tecnologias Utilizadas</span>
+                <span class="slide-tag">Arquitetura &amp; Ferramentas</span>
+            </div>
+            <div class="slide-body">
+                <h2>Stack enxuta, padronizada e sem dependências extras</h2>
+                <div class="grid-3">
+                    <div class="card">
+                        <div class="icon-badge"><i class="ph ph-cpu"></i></div>
+                        <h3>Backend &amp; Persistência</h3>
+                        <ul class="clean-list">
+                            <li><strong>Java 17</strong> (uso de <code>record</code>)</li>
+                            <li><strong>Spring Boot 3.4.3</strong> (MVC + REST)</li>
+                            <li><strong>Spring Data JPA / Hibernate 6</strong> (<code>Specification</code> + JPQL)</li>
+                            <li><strong>PostgreSQL</strong> (banco relacional)</li>
+                            <li><strong>Maven Wrapper</strong> (build reproduzível)</li>
+                        </ul>
+                    </div>
+                    <div class="card">
+                        <div class="icon-badge emerald"><i class="ph ph-browser"></i></div>
+                        <h3>Frontend &amp; Interação</h3>
+                        <ul class="clean-list">
+                            <li><strong>Thymeleaf</strong> (SSR + fragmentos)</li>
+                            <li><strong>Tailwind CSS</strong> (layout responsivo)</li>
+                            <li><strong>Phosphor Icons</strong> (iconografia)</li>
+                            <li><strong>JavaScript Vanilla ES6+</strong> (<code>Fetch API</code>, <code>AbortController</code>, acessibilidade ARIA)</li>
+                        </ul>
+                    </div>
+                    <div class="card">
+                        <div class="icon-badge amber"><i class="ph ph-check-circle"></i></div>
+                        <h3>Testes &amp; Engenharia</h3>
+                        <ul class="clean-list">
+                            <li><strong>JUnit 5</strong> + <strong>Mockito</strong> (testes unitários de regras no <code>Service</code>)</li>
+                            <li><strong>@WebMvcTest + MockMvc</strong> (validação de rotas, JSON e HTML Thymeleaf)</li>
+                            <li><strong>TDD</strong>: 8 testes automatizados rodando sem depender de banco ativo</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 8: 6. RESULTADOS -->
+        <section class="slide">
+            <div class="slide-header">
+                <span class="kicker"><i class="ph ph-chart-line-up"></i> 6. Resultados</span>
+                <span class="slide-tag">Impacto na Encontrabilidade</span>
+            </div>
+            <div class="slide-body">
+                <h2>Como os recursos transformaram a localização de produtos</h2>
+                <div class="grid-4">
+                    <div class="card">
+                        <div class="metric-value" style="color:#60a5fa;">3</div>
+                        <div class="metric-label">Recursos integrados (Pesquisa + Filtros + Sugestões)</div>
+                    </div>
+                    <div class="card">
+                        <div class="metric-value" style="color:#34d399;">0</div>
+                        <div class="metric-label">Alterações destrutivas no schema PostgreSQL</div>
+                    </div>
+                    <div class="card">
+                        <div class="metric-value" style="color:#fbbf24;">8/8</div>
+                        <div class="metric-label">Testes automatizados (Unit + WebMvc) aprovados</div>
+                    </div>
+                    <div class="card">
+                        <div class="metric-value">250ms</div>
+                        <div class="metric-label">Debounce com cancelamento de requests obsoletos</div>
+                    </div>
+                </div>
+
+                <div class="card" style="padding:0; overflow:hidden;">
+                    <table class="compare-table">
+                        <thead>
+                            <tr>
+                                <th>Aspecto de Encontrabilidade</th>
+                                <th>Antes (findAll estático)</th>
+                                <th>Depois (Combo 1 + 3 + 8)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Localização por palavra-chave</strong></td>
+                                <td class="bad">Varredura manual na tabela completa</td>
+                                <td class="good">Busca case-insensitive em descrição, marca e modelo</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Refinamento por orçamento/marca</strong></td>
+                                <td class="bad">Inexistente</td>
+                                <td class="good">Filtros cumulativos com marcas dinâmicas e faixa de preço</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Descoberta durante digitação</strong></td>
+                                <td class="bad">Sem feedback antes do recarregamento</td>
+                                <td class="good">Dropdown instantâneo com miniatura, preço e teclado</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Estado sem resultados</strong></td>
+                                <td class="bad">Apenas aviso de base vazia</td>
+                                <td class="good">Empty state contextual com atalho "Limpar filtros"</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 9: 7. CONSIDERAÇÕES FINAIS -->
+        <section class="slide">
+            <div class="slide-header">
+                <span class="kicker"><i class="ph ph-flag-checkered"></i> 7. Considerações Finais</span>
+                <span class="slide-tag">Dificuldades &amp; Soluções Adotadas</span>
+            </div>
+            <div class="slide-body">
+                <h2>Desafios técnicos enfrentados e como foram resolvidos</h2>
+                <div class="grid-3">
+                    <div class="card">
+                        <div class="icon-badge"><i class="ph ph-database"></i></div>
+                        <h3>Parâmetros Nulos no PostgreSQL</h3>
+                        <p><strong>Dificuldade:</strong> JPQL estática com <code>:param IS NULL</code> gera erro <code>lower(bytea)</code> no Hibernate 6 + PostgreSQL.</p>
+                        <p><strong>Solução:</strong> <code>JpaSpecificationExecutor</code> montando cláusulas dinâmicas apenas para filtros preenchidos.</p>
+                    </div>
+                    <div class="card">
+                        <div class="icon-badge emerald"><i class="ph ph-image"></i></div>
+                        <h3>Tráfego de @Lob no Autocomplete</h3>
+                        <p><strong>Dificuldade:</strong> Serializar <code>Produto</code> enviaria <code>byte[] imagem</code> a cada tecla digitada e exigiria sessão aberta.</p>
+                        <p><strong>Solução:</strong> <code>record ProdutoSugestaoDTO</code> via projeção JPQL leve + <code>@Transactional(readOnly = true)</code>.</p>
+                    </div>
+                    <div class="card">
+                        <div class="icon-badge amber"><i class="ph ph-shield-check"></i></div>
+                        <h3>Concorrência e UX no Frontend</h3>
+                        <p><strong>Dificuldade:</strong> Respostas fora de ordem ao digitar rápido, XSS com <code>innerHTML</code> e preços invertidos.</p>
+                        <p><strong>Solução:</strong> <code>debounce</code> + <code>AbortController</code>, DOM seguro com <code>textContent</code> e inversão automática <code>min &gt; max</code>.</p>
+                    </div>
+                </div>
+                <div class="card" style="flex-direction:row; justify-content:space-between; align-items:center; padding:16px 22px;">
+                    <div>
+                        <strong style="font-size:15px; color:#fff;">Obrigado pela atenção!</strong>
+                        <span style="font-size:13px; color:#94a3b8; margin-left:10px;">Vamos agora à demonstração ao vivo no Novo SIGA.</span>
+                    </div>
+                    <span class="slide-tag">localhost:8080/produtos/listar</span>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Controles de Navegação -->
+    <div class="nav-controls">
+        <button class="nav-btn" onclick="prevSlide()" title="Slide anterior (←)"><i class="ph ph-arrow-left"></i></button>
+        <span class="slide-counter"><span id="current">1</span> / <span id="total">9</span></span>
+        <button class="nav-btn" onclick="nextSlide()" title="Próximo slide (→)"><i class="ph ph-arrow-right"></i></button>
+        <button class="pdf-btn" onclick="window.print()" title="Exportar slides em PDF (16:9)">
+            <i class="ph ph-file-pdf"></i> Exportar PDF
+        </button>
+    </div>
+
+    <script>
+        let current = 1;
+        const slides = document.querySelectorAll('.slide');
+        const total = slides.length;
+        document.getElementById('total').textContent = total;
+
+        function showSlide(n) {
+            if (n < 1) n = 1;
+            if (n > total) n = total;
+            current = n;
+            slides.forEach((s, i) => s.classList.toggle('active', i === n - 1));
+            document.getElementById('current').textContent = n;
+            document.getElementById('progressBar').style.width = ((n / total) * 100) + '%';
+        }
+
+        function nextSlide() { showSlide(current + 1); }
+        function prevSlide() { showSlide(current - 1); }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+                e.preventDefault();
+                nextSlide();
+            } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+                e.preventDefault();
+                prevSlide();
+            } else if (e.key === 'Home') {
+                showSlide(1);
+            } else if (e.key === 'End') {
+                showSlide(total);
+            }
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.nav-controls') && !window.getSelection().toString()) {
+                nextSlide();
+            }
+        });
+
+        showSlide(1);
+    </script>
+</body>
+</html>

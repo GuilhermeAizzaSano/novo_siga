@@ -6,51 +6,108 @@
 </head>
 <body>
     <div th:fragment="content">
-        <div>
-            <h1>Lista de Pedidos</h1>
-            <p>
-                <span th:text="${#lists.size(pedidos)}">0</span> registros encontrados na base.
-            </p>
-            <p>
-                <a th:href="@{/pedidos/criar}">Novo Pedido</a>
-            </p>
+        <!-- Page Header -->
+        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-6 pb-5 border-b border-[#3e4656]">
+            <div>
+                <h1 class="text-2xl md:text-3xl font-medium text-white tracking-tight">Lista de Pedidos</h1>
+                <p class="mt-1 text-xs text-slate-300">
+                    <span th:text="${#lists.size(pedidos)}">0</span> registros encontrados na base.
+                </p>
+            </div>
+
+            <a th:href="@{/pedidos/criar}"
+               class="inline-flex items-center gap-1.5 px-4 py-2 rounded-sm text-xs font-semibold text-slate-900 bg-white hover:bg-slate-100 transition-colors shadow-sm">
+                <i class="ph ph-plus text-xs font-bold"></i>
+                <span>Novo Pedido</span>
+            </a>
         </div>
 
-        <div th:if="${not #lists.isEmpty(pedidos)}">
-            <table border="1">
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Aluno</th>
-                        <th>Data</th>
-                        <th>Total</th>
-                        <th>Ações</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr th:each="ped : ${pedidos}">
-                        <td th:text="${ped.idPedido}"></td>
-                        <td>
-                            <span th:text="${ped.aluno != null ? ped.aluno.nomeAluno : 'Aluno não identificado'}"></span>
-                            <span th:if="${ped.aluno != null}" th:text="' (CPF: ' + ${ped.aluno.cpfAluno} + ')'"></span>
-                        </td>
-                        <td th:text="${ped.dataPedido != null ? #temporals.format(ped.dataPedido, 'dd/MM/yyyy') : '-'}"></td>
-                        <td th:text="${ped.totalPedido != null ? 'R$ ' + #numbers.formatDecimal(ped.totalPedido, 1, 2, 'COMMA') : '-'}"></td>
-                        <td>
-                            <a th:href="@{/pedidos/editar/{id}(id=${ped.idPedido})}">Editar</a>
-                            |
-                            <a th:href="@{/pedidos/excluir/{id}(id=${ped.idPedido})}"
-                               onclick="return confirm('Deseja realmente excluir este pedido?')">Excluir</a>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
+        <!-- Table Container com estilo refinado da referência -->
+        <div th:if="${not #lists.isEmpty(pedidos)}" class="bg-[#242933] border border-[#3e4656] rounded-lg shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-[#3e4656] text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                            <th class="py-4 px-6 w-20">ID</th>
+                            <th class="py-4 px-6">Aluno</th>
+                            <th class="py-4 px-6">Data</th>
+                            <th class="py-4 px-6">Total</th>
+                            <th class="py-4 px-6 text-center">Status</th>
+                            <th class="py-4 px-6 text-right">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-[#3e4656]/50 text-sm">
+                        <tr th:each="ped : ${pedidos}" class="hover:bg-[#2a303c]/60 transition-colors">
+                            <!-- ID numérico puro -->
+                            <td class="py-4 px-6 font-bold text-white font-mono tracking-tight" th:text="${ped.idPedido}"></td>
+
+                            <!-- Aluno com Avatar Circular e Nome -->
+                            <td class="py-4 px-6">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-full bg-[#1e232a] border border-[#4d5669] flex items-center justify-center overflow-hidden shrink-0 shadow-sm text-blue-400 font-semibold text-sm">
+                                        <i class="ph ph-shopping-bag text-lg"></i>
+                                    </div>
+                                    <div class="flex flex-col min-w-0">
+                                        <span class="font-semibold text-white truncate"
+                                              th:text="${ped.aluno != null ? ped.aluno.nomeAluno : 'Aluno não identificado'}">
+                                        </span>
+                                        <span class="text-xs text-slate-400 truncate font-mono"
+                                              th:text="${ped.aluno != null ? 'CPF: ' + ped.aluno.cpfAluno : '-'}">
+                                        </span>
+                                    </div>
+                                </div>
+                            </td>
+
+                            <!-- Data do Pedido -->
+                            <td class="py-4 px-6 text-slate-200 font-mono text-xs"
+                                th:text="${ped.dataPedido != null ? #temporals.format(ped.dataPedido, 'dd/MM/yyyy') : '-'}">
+                            </td>
+
+                            <!-- Total do Pedido em destaque negrito -->
+                            <td class="py-4 px-6 font-bold text-white font-mono text-base"
+                                th:text="${ped.totalPedido != null ? 'R$ ' + #numbers.formatDecimal(ped.totalPedido, 1, 2, 'COMMA') : '-'}">
+                            </td>
+
+                            <!-- Status em Badge Pílula -->
+                            <td class="py-4 px-6 text-center">
+                                <span class="inline-flex items-center justify-center px-3.5 py-1 rounded-full text-xs font-semibold bg-[#1a1f26] text-slate-200 border border-slate-700 shadow-sm">
+                                    Concluído
+                                </span>
+                            </td>
+
+                            <!-- Ações -->
+                            <td class="py-4 px-6 text-right whitespace-nowrap">
+                                <div class="inline-flex items-center gap-2">
+                                    <a th:href="@{/pedidos/editar/{id}(id=${ped.idPedido})}"
+                                       class="px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:text-white bg-[#373e4e] hover:bg-[#434b5e] border border-[#4d5669] rounded-md transition-colors inline-flex items-center gap-1.5 shadow-sm">
+                                        <i class="ph ph-pencil-simple text-sm"></i>
+                                        <span>Editar</span>
+                                    </a>
+                                    <a th:href="@{/pedidos/excluir/{id}(id=${ped.idPedido})}"
+                                       onclick="return confirm('Deseja realmente excluir este pedido?')"
+                                       class="px-2.5 py-1.5 text-xs font-medium text-rose-300 hover:text-rose-200 bg-rose-950/40 hover:bg-rose-900/50 border border-rose-800/60 rounded-md transition-colors inline-flex items-center gap-1.5 shadow-sm">
+                                        <i class="ph ph-trash text-sm"></i>
+                                        <span>Excluir</span>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
         </div>
 
-        <div th:if="${#lists.isEmpty(pedidos)}">
-            <h3>Nenhum pedido cadastrado</h3>
-            <p>Não existem registros de pedidos cadastrados na base.</p>
-            <p><a th:href="@{/pedidos/criar}">Cadastrar Pedido</a></p>
+        <!-- Empty State -->
+        <div th:if="${#lists.isEmpty(pedidos)}" class="py-20 text-center border border-[#3e4656] border-dashed rounded-sm bg-[#2a303c]/40">
+            <h3 class="text-base font-medium text-white">Nenhum pedido cadastrado</h3>
+            <p class="mt-1.5 text-xs text-slate-300 max-w-sm mx-auto">
+                Não existem registros de pedidos cadastrados na base.
+            </p>
+            <div class="mt-6">
+                <a th:href="@{/pedidos/criar}" class="text-xs font-semibold text-white underline underline-offset-4 hover:text-slate-200">
+                    Cadastrar Pedido
+                </a>
+            </div>
         </div>
     </div>
 </body>

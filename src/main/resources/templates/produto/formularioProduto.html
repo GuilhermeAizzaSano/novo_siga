@@ -5,64 +5,119 @@
     <title th:text="${produto.idProduto != null ? 'Editar Produto | Novo SIGA' : 'Cadastrar Produto | Novo SIGA'}">Cadastrar Produto | Novo SIGA</title>
 </head>
 <body>
-    <div th:fragment="content">
-        <div>
-            <p><a th:href="@{/produtos/listar}">&larr; Voltar para a lista</a></p>
-            <h1 th:text="${produto.idProduto != null ? 'Editar Produto' : 'Cadastrar Produto'}">Cadastrar Produto</h1>
+    <div th:fragment="content" class="max-w-5xl">
+        <!-- Breadcrumb / Header Title -->
+        <div class="mb-8">
+            <a th:href="@{/produtos/listar}" class="text-sm text-slate-300 hover:text-white mb-3 inline-flex items-center gap-2">
+                <i class="ph ph-arrow-left"></i> Voltar para a lista
+            </a>
+            <h1 class="text-3xl md:text-4xl font-medium text-white tracking-tight" th:text="${produto.idProduto != null ? 'Editar Produto' : 'Cadastrar Produto'}">Cadastrar Produto</h1>
+            <p class="mt-2 text-sm text-slate-300" th:text="${produto.idProduto != null ? 'Atualizar registro do produto existente.' : 'Inserir novo produto na base de dados.'}">Inserir novo produto na base de dados.</p>
         </div>
 
-        <form th:action="@{/produtos/salvar}" th:object="${produto}" method="post" enctype="multipart/form-data">
+        <form th:action="@{/produtos/salvar}" th:object="${produto}" method="post" enctype="multipart/form-data" class="space-y-10">
+            <!-- Hidden ID field for update support -->
             <input type="hidden" name="idProduto" th:field="*{idProduto}">
+            
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                
+                <!-- Coluna Esquerda: Dados do Produto (8 colunas) -->
+                <div class="lg:col-span-8 space-y-10">
+                    <section>
+                        <h2 class="text-lg font-medium text-white border-b border-[#3e4656] pb-3 mb-6">Informações do Produto</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
+                            
+                            <div class="md:col-span-2 space-y-1.5">
+                                <label for="descricao" class="block text-sm font-medium text-slate-200">Descrição</label>
+                                <input type="text" id="descricao" th:field="*{descricao}" maxlength="100" required
+                                       placeholder="Ex: Notebook Dell Inspiron 15"
+                                       class="w-full px-3.5 py-2.5 bg-[#2a303c] border border-[#4d5669] rounded-sm text-sm text-white placeholder-slate-400 focus:outline-none focus:border-slate-300 focus:ring-1 focus:ring-slate-300 transition-colors">
+                            </div>
 
-            <fieldset>
-                <legend>Informações do Produto</legend>
+                            <div class="space-y-1.5">
+                                <label for="marca" class="block text-sm font-medium text-slate-200">Marca</label>
+                                <input type="text" id="marca" th:field="*{marca}" maxlength="50" required
+                                       placeholder="Ex: Dell"
+                                       class="w-full px-3.5 py-2.5 bg-[#2a303c] border border-[#4d5669] rounded-sm text-sm text-white placeholder-slate-400 focus:outline-none focus:border-slate-300 focus:ring-1 focus:ring-slate-300 transition-colors">
+                            </div>
 
-                <p>
-                    <label for="descricao">Descrição:</label><br>
-                    <input type="text" id="descricao" th:field="*{descricao}" maxlength="100" required placeholder="Ex: Notebook Dell Inspiron 15">
-                </p>
+                            <div class="space-y-1.5">
+                                <label for="modelo" class="block text-sm font-medium text-slate-200">Modelo</label>
+                                <input type="text" id="modelo" th:field="*{modelo}" maxlength="50" required
+                                       placeholder="Ex: i15-3520"
+                                       class="w-full px-3.5 py-2.5 bg-[#2a303c] border border-[#4d5669] rounded-sm text-sm text-white placeholder-slate-400 focus:outline-none focus:border-slate-300 focus:ring-1 focus:ring-slate-300 transition-colors">
+                            </div>
 
-                <p>
-                    <label for="marca">Marca:</label><br>
-                    <input type="text" id="marca" th:field="*{marca}" maxlength="50" required placeholder="Ex: Dell">
-                </p>
-
-                <p>
-                    <label for="modelo">Modelo:</label><br>
-                    <input type="text" id="modelo" th:field="*{modelo}" maxlength="50" required placeholder="Ex: i15-3520">
-                </p>
-
-                <p>
-                    <label for="valorFormatado">Valor (R$):</label><br>
-                    <input type="text" id="valorFormatado" required placeholder="0,00">
-                    <input type="hidden" id="valor" th:field="*{valor}">
-                </p>
-            </fieldset>
-
-            <fieldset>
-                <legend>Imagem do Produto</legend>
-                <div id="photo-preview-container">
-                    <img id="image-preview"
-                         th:if="${produto.idProduto != null && produto.imagem != null}"
-                         th:src="@{/produtos/imagem/{id}(id=${produto.idProduto})}"
-                         alt="Imagem do Produto"
-                         width="150">
-                    <span id="image-placeholder" th:if="${produto.idProduto == null || produto.imagem == null}">Nenhuma imagem selecionada</span>
+                            <div class="md:col-span-2 space-y-1.5">
+                                <label for="valorFormatado" class="block text-sm font-medium text-slate-200">Valor (R$)</label>
+                                <input type="text" id="valorFormatado" required
+                                       placeholder="0,00"
+                                       class="w-full px-3.5 py-2.5 bg-[#2a303c] border border-[#4d5669] rounded-sm text-sm text-white placeholder-slate-400 focus:outline-none focus:border-slate-300 focus:ring-1 focus:ring-slate-300 transition-colors font-mono">
+                                <input type="hidden" id="valor" th:field="*{valor}">
+                            </div>
+                        </div>
+                    </section>
                 </div>
-                <p>
-                    <label for="foto">Enviar / Substituir Imagem:</label><br>
-                    <input type="file" id="foto" name="foto" accept="image/*">
-                </p>
-            </fieldset>
 
-            <p>
-                <a th:href="@{/produtos/listar}">Cancelar</a>
-                <button type="submit">Salvar Produto</button>
-            </p>
+                <!-- Coluna Direita: Imagem do Produto (4 colunas) -->
+                <div class="lg:col-span-4">
+                    <div class="bg-[#2a303c] border border-[#3e4656] rounded-sm p-6 space-y-5 lg:sticky lg:top-24 shadow-sm">
+                        <div class="border-b border-[#3e4656] pb-3">
+                            <h2 class="text-base font-medium text-white flex items-center gap-2">
+                                <i class="ph ph-image text-slate-300 text-lg"></i>
+                                <span>Imagem do Produto</span>
+                            </h2>
+                            <p class="text-xs text-slate-400 mt-1">Exibição visual do item</p>
+                        </div>
+
+                        <!-- Card de Visualização da Imagem -->
+                        <div class="space-y-4">
+                            <div id="photo-preview-container" class="w-full aspect-square max-h-80 bg-[#1e232a] border border-[#4d5669] rounded-sm overflow-hidden flex flex-col items-center justify-center relative shadow-inner">
+                                <img id="image-preview"
+                                     th:if="${produto.idProduto != null && produto.imagem != null}"
+                                     th:src="@{/produtos/imagem/{id}(id=${produto.idProduto})}"
+                                     alt="Imagem do Produto"
+                                     class="w-full h-full object-contain p-2">
+
+                                <div id="image-placeholder"
+                                     th:class="${produto.idProduto != null && produto.imagem != null} ? 'hidden flex flex-col items-center justify-center text-slate-400 p-6 text-center' : 'flex flex-col items-center justify-center text-slate-400 p-6 text-center'">
+                                    <i class="ph ph-package text-6xl text-slate-500 mb-2"></i>
+                                    <span class="text-xs text-slate-400 font-medium">Nenhuma imagem selecionada</span>
+                                    <span class="text-[11px] text-slate-500 mt-1">Selecione uma imagem abaixo</span>
+                                </div>
+                            </div>
+
+                            <!-- Inserção da Imagem -->
+                            <div class="space-y-2">
+                                <label for="foto" class="block text-xs font-semibold text-slate-200">
+                                    Enviar / Substituir Imagem
+                                </label>
+                                <input type="file" id="foto" name="foto" accept="image/*"
+                                       class="w-full px-3 py-2 bg-[#1e232a] border border-[#4d5669] rounded-sm text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-sm file:border-0 file:text-xs file:font-semibold file:bg-[#373e4e] file:text-white hover:file:bg-[#434b5e] transition-colors cursor-pointer focus:outline-none focus:border-slate-300">
+                                <p class="text-[11px] text-slate-400 flex items-center gap-1.5">
+                                    <i class="ph ph-info text-xs"></i>
+                                    <span>Tamanho máximo: 2MB (JPG, PNG)</span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Actions -->
+            <div class="pt-8 border-t border-[#3e4656] flex items-center justify-between">
+                <a th:href="@{/produtos/listar}" class="text-sm font-medium text-slate-300 hover:text-white">Cancelar</a>
+                <button type="submit" class="px-5 py-2.5 bg-white hover:bg-slate-100 text-slate-900 text-sm font-semibold rounded-sm transition-colors shadow-sm cursor-pointer">
+                    Salvar Produto
+                </button>
+            </div>
         </form>
 
+        <!-- Script: Preview Dinâmico da Imagem e Máscara Monetária -->
         <script>
             document.addEventListener('DOMContentLoaded', function() {
+                // 1. Máscara Monetária para Valor (BRL)
                 const valorFormatadoInput = document.getElementById('valorFormatado');
                 const valorHiddenInput = document.getElementById('valor');
 
@@ -73,6 +128,7 @@
                     });
                 }
 
+                // Inicializar valor ao carregar (se estiver editando produto existente)
                 if (valorHiddenInput && valorHiddenInput.value) {
                     const rawInitial = parseFloat(valorHiddenInput.value);
                     if (!isNaN(rawInitial)) {
@@ -95,6 +151,7 @@
                     });
                 }
 
+                // 2. Preview Dinâmico da Imagem
                 const fotoInput = document.getElementById('foto');
                 let imgPreview = document.getElementById('image-preview');
                 const imgPlaceholder = document.getElementById('image-placeholder');
@@ -110,13 +167,13 @@
                                     imgPreview = document.createElement('img');
                                     imgPreview.id = 'image-preview';
                                     imgPreview.alt = 'Imagem do Produto';
-                                    imgPreview.width = 150;
+                                    imgPreview.className = 'w-full h-full object-contain p-2';
                                     previewContainer.prepend(imgPreview);
                                 }
                                 imgPreview.src = event.target.result;
-                                imgPreview.style.display = 'block';
+                                imgPreview.classList.remove('hidden');
                                 if (imgPlaceholder) {
-                                    imgPlaceholder.style.display = 'none';
+                                    imgPlaceholder.classList.add('hidden');
                                 }
                             };
                             reader.readAsDataURL(file);

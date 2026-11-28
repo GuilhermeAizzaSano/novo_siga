@@ -1,5 +1,6 @@
 package com.novosiga.novosiga.controller;
 
+import com.novosiga.novosiga.dto.ProdutoSugestaoDTO;
 import com.novosiga.novosiga.entity.Produto;
 import com.novosiga.novosiga.service.ProdutoService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -9,6 +10,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Controller
@@ -40,10 +42,31 @@ public class ProdutoController {
     }
 
     @GetMapping("/listar")
-    public String listar(Model model) {
-        List<Produto> produtos = produtoService.findAll();
+    public String listar(@RequestParam(required = false) String termo,
+                         @RequestParam(required = false) String marca,
+                         @RequestParam(required = false) BigDecimal minPreco,
+                         @RequestParam(required = false) BigDecimal maxPreco,
+                         Model model) {
+        boolean temFiltroAtivo = (termo != null && !termo.isBlank())
+                || (marca != null && !marca.isBlank())
+                || minPreco != null
+                || maxPreco != null;
+
+        List<Produto> produtos = produtoService.buscarComFiltros(termo, marca, minPreco, maxPreco);
         model.addAttribute("produtos", produtos);
+        model.addAttribute("marcas", produtoService.listarMarcas());
+        model.addAttribute("termo", termo);
+        model.addAttribute("marcaSelecionada", marca);
+        model.addAttribute("minPreco", minPreco);
+        model.addAttribute("maxPreco", maxPreco);
+        model.addAttribute("temFiltroAtivo", temFiltroAtivo);
         return "produto/listarProdutos";
+    }
+
+    @GetMapping("/sugestoes")
+    @ResponseBody
+    public List<ProdutoSugestaoDTO> sugestoes(@RequestParam(defaultValue = "") String termo) {
+        return produtoService.buscarSugestoes(termo);
     }
 
     @GetMapping("/criar")

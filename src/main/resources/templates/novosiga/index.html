@@ -5,26 +5,66 @@
     <title>Início | Novo SIGA</title>
 </head>
 <body>
-    <div th:fragment="content">
-        <section>
-            <header>
-                <p>FATEC JALES</p>
-                <p>Centro Paula Souza - Governo de SP</p>
-            </header>
+    <div th:fragment="content" class="w-full h-full">
+        <!-- Hero Section em tela cheia (Idêntico ao componente original, adaptado para o Novo SIGA / Fatec Jales) -->
+        <section class="relative flex w-full h-full min-h-screen flex-col overflow-hidden bg-[#1e232a] text-slate-100 md:flex-row">
+            <!-- Left Side: Content -->
+            <div class="flex w-full flex-col justify-between p-8 md:w-1/2 md:p-12 lg:w-3/5 lg:p-16 z-10">
+                <!-- Top Section: Logo & Main Content -->
+                <div>
+                    <header class="mb-10 md:mb-12">
+                        <div>
+                            <p class="text-lg font-bold tracking-tight text-white leading-tight">FATEC JALES</p>
+                            <p class="text-xs tracking-widest text-slate-400 uppercase">Centro Paula Souza &bull; Governo de SP</p>
+                        </div>
+                    </header>
 
-            <h1>Novo SIGA - Portal Acadêmico</h1>
-            <p>
-                Ambiente integrado para gestão acadêmica e institucional. Administre dados discentes, docentes e matrizes curriculares com total segurança e precisão.
-            </p>
-            <p>
-                <a href="https://www.fatecjales.edu.br" target="_blank" rel="noopener noreferrer">Conhecer a Faculdade</a>
-            </p>
+                    <div>
+                        <h1 class="text-4xl font-extrabold leading-tight text-white md:text-5xl lg:text-6xl tracking-tight">
+                            Novo SIGA <br />
+                            <span class="text-blue-500">Portal Acadêmico</span>
+                        </h1>
+                        <div class="my-6 h-1 w-20 bg-blue-500"></div>
+                        <p class="mb-8 max-w-md text-base text-slate-300 leading-relaxed">
+                            Ambiente integrado para gestão acadêmica e institucional. Administre dados discentes, docentes e matrizes curriculares com total segurança e precisão.
+                        </p>
+                        <a href="https://www.fatecjales.edu.br" target="_blank" rel="noopener noreferrer"
+                           class="inline-flex items-center gap-2 text-lg font-bold tracking-widest text-blue-400 hover:text-blue-300 transition-colors uppercase">
+                            <span>Conhecer a Faculdade</span>
+                            <i class="ph ph-arrow-up-right font-bold"></i>
+                        </a>
+                    </div>
+                </div>
 
-            <img th:src="@{/images/fatec-jales.jpg}" alt="Fatec Jales">
+                <!-- Bottom Section: Footer Info -->
+                <footer class="mt-12 w-full">
+                    <div class="grid grid-cols-1 gap-6 text-xs text-slate-300 sm:grid-cols-3">
+                        <div class="flex items-center">
+                            <div class="mr-2 flex-shrink-0">
+                                <i class="ph ph-globe text-xl text-blue-400"></i>
+                            </div>
+                            <span class="truncate">fatecjales.edu.br</span>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="mr-2 flex-shrink-0">
+                                <i class="ph ph-phone text-xl text-blue-400"></i>
+                            </div>
+                            <span class="truncate">(17) 3632-2239</span>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="mr-2 flex-shrink-0">
+                                <i class="ph ph-map-pin text-xl text-blue-400"></i>
+                            </div>
+                            <span class="truncate">Jales, SP</span>
+                        </div>
+                    </div>
+                </footer>
+            </div>
 
-            <footer>
-                <p>fatecjales.edu.br | (17) 3632-2239 | Jales, SP</p>
-            </footer>
+            <!-- Right Side: Image with Clip Path Animation / Layout idêntico ao original (polygon(25% 0, 100% 0, 100% 100%, 0% 100%)) -->
+            <div class="w-full min-h-[350px] bg-cover bg-center md:w-1/2 md:min-h-full lg:w-2/5 shadow-2xl"
+                 style="background-image: url('/images/fatec-jales.jpg'); -webkit-clip-path: polygon(25% 0, 100% 0, 100% 100%, 0% 100%); clip-path: polygon(25% 0, 100% 0, 100% 100%, 0% 100%);">
+            </div>
         </section>
     </div>
 </body>
