@@ -12,8 +12,10 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.novosiga.novosiga.dto.SugestaoDTO;
 import com.novosiga.novosiga.entity.Aluno;
 import com.novosiga.novosiga.entity.Curso;
 import com.novosiga.novosiga.service.AlunoService;
@@ -58,12 +60,31 @@ public class AlunoController {
         return "redirect:/alunos/listar";
     }
 
-    // Método para listar todos os alunos
+    // Método para listar alunos com pesquisa e filtros opcionais
     @GetMapping("/listar")
-    public String listar(Model model) {
-        List<Aluno> alunos = alunoService.findAll();
+    public String listar(@RequestParam(required = false) String termo,
+                         @RequestParam(required = false) Integer cursoId,
+                         @RequestParam(required = false) String estado,
+                         Model model) {
+        boolean temFiltroAtivo = (termo != null && !termo.isBlank())
+                || cursoId != null
+                || (estado != null && !estado.isBlank());
+
+        List<Aluno> alunos = alunoService.buscarComFiltros(termo, cursoId, estado);
         model.addAttribute("alunos", alunos);
+        model.addAttribute("cursos", cursoService.findAll());
+        model.addAttribute("estados", alunoService.listarEstados());
+        model.addAttribute("termo", termo);
+        model.addAttribute("cursoSelecionado", cursoId);
+        model.addAttribute("estadoSelecionado", estado);
+        model.addAttribute("temFiltroAtivo", temFiltroAtivo);
         return "aluno/listarAlunos";
+    }
+
+    @GetMapping("/sugestoes")
+    @ResponseBody
+    public List<SugestaoDTO> sugestoes(@RequestParam(defaultValue = "") String termo) {
+        return alunoService.buscarSugestoes(termo);
     }
 
     // Método para listar alunos agrupados/ordenados por curso via DTO

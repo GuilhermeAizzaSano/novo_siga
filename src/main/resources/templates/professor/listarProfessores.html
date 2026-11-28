@@ -11,7 +11,8 @@
             <div>
                 <h1 class="text-2xl md:text-3xl font-medium text-white tracking-tight">Lista de Professores</h1>
                 <p class="mt-1 text-xs text-slate-300">
-                    <span th:text="${#lists.size(professores)}">0</span> professores encontrados na base.
+                    <span th:text="${#lists.size(professores)}">0</span>
+                    <span th:text="${temFiltroAtivo ? 'resultado(s) encontrado(s) para a busca atual.' : 'professores encontrados na base.'}">professores encontrados na base.</span>
                 </p>
             </div>
 
@@ -21,6 +22,45 @@
                 <span>Novo Professor</span>
             </a>
         </div>
+
+        <!-- Barra de Encontrabilidade -->
+        <form th:action="@{/professores/listar}" method="get"
+              class="mb-6 bg-[#242933] border border-[#3e4656] rounded-lg p-4 shadow-sm">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+                <div class="md:col-span-6 relative" data-autocomplete-url="/professores/sugestoes" data-autocomplete-icon="ph-chalkboard-teacher">
+                    <label for="campo-termo-prof" class="block text-xs font-medium text-slate-300 mb-1.5">Pesquisar professor</label>
+                    <div class="relative">
+                        <i class="ph ph-magnifying-glass text-slate-400 text-sm absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        <input type="text" id="campo-termo-prof" name="termo" th:value="${termo}" autocomplete="off"
+                               placeholder="Buscar por nome, CPF ou graduação..."
+                               class="w-full pl-9 pr-3 py-2 bg-[#1e232a] border border-[#4d5669] rounded-sm text-xs text-white placeholder-slate-400 focus:outline-none focus:border-slate-300 focus:ring-1 focus:ring-slate-300 transition-colors">
+                    </div>
+                    <ul data-autocomplete-list role="listbox"
+                        class="hidden absolute left-0 right-0 top-full mt-1 z-40 bg-[#1e232a] border border-[#4d5669] rounded-md shadow-xl divide-y divide-[#3e4656]/60 overflow-hidden max-h-80 overflow-y-auto"></ul>
+                </div>
+
+                <div class="md:col-span-4">
+                    <label for="filtro-graduacao" class="block text-xs font-medium text-slate-300 mb-1.5">Graduação</label>
+                    <select id="filtro-graduacao" name="graduacao"
+                            class="w-full px-3 py-2 bg-[#1e232a] border border-[#4d5669] rounded-sm text-xs text-white focus:outline-none focus:border-slate-300 transition-colors">
+                        <option value="">Todas as graduações</option>
+                        <option th:each="g : ${graduacoes}" th:value="${g}" th:text="${g}" th:selected="${g == graduacaoSelecionada}"></option>
+                    </select>
+                </div>
+
+                <div class="md:col-span-2 flex items-center gap-2">
+                    <button type="submit"
+                            class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-sm text-xs font-semibold text-white bg-blue-600 hover:bg-blue-500 transition-colors cursor-pointer shadow-sm">
+                        <i class="ph ph-funnel text-sm"></i>
+                        <span>Filtrar</span>
+                    </button>
+                    <a th:if="${temFiltroAtivo}" th:href="@{/professores/listar}"
+                       class="inline-flex items-center justify-center px-3 py-2 rounded-sm text-xs font-medium text-slate-300 hover:text-white bg-[#373e4e] hover:bg-[#434b5e] border border-[#4d5669] transition-colors">
+                        Limpar
+                    </a>
+                </div>
+            </div>
+        </form>
 
         <!-- Alertas de Feedback -->
         <div th:if="${mensagemErro}" class="mb-5 p-3.5 rounded-sm bg-red-950/40 border border-red-500/40 text-red-200 text-xs flex items-center gap-2.5 shadow-sm">
@@ -104,8 +144,18 @@
             </div>
         </div>
 
+        <!-- Empty State: Sem resultados para filtros -->
+        <div th:if="${#lists.isEmpty(professores) and temFiltroAtivo}" class="py-16 text-center border border-[#3e4656] border-dashed rounded-sm bg-[#2a303c]/40">
+            <i class="ph ph-magnifying-glass text-3xl text-slate-400 mb-2"></i>
+            <h3 class="text-base font-medium text-white">Nenhum professor encontrado para os filtros aplicados</h3>
+            <p class="mt-1.5 text-xs text-slate-300 max-w-sm mx-auto">Tente usar termos mais genéricos ou remover o filtro de graduação.</p>
+            <div class="mt-6">
+                <a th:href="@{/professores/listar}" class="text-xs font-semibold text-blue-400 underline underline-offset-4 hover:text-blue-300">Limpar filtros</a>
+            </div>
+        </div>
+
         <!-- Empty State -->
-        <div th:if="${#lists.isEmpty(professores)}" class="py-20 text-center border border-[#3e4656] border-dashed rounded-sm bg-[#2a303c]/40">
+        <div th:if="${#lists.isEmpty(professores) and !temFiltroAtivo}" class="py-20 text-center border border-[#3e4656] border-dashed rounded-sm bg-[#2a303c]/40">
             <h3 class="text-base font-medium text-white">Nenhum professor cadastrado</h3>
             <p class="mt-1.5 text-xs text-slate-300 max-w-sm mx-auto">
                 Não existem professores cadastrados na base acadêmica. Cadastre o primeiro docente.

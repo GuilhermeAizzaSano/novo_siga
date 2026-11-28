@@ -10,7 +10,10 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 
+import com.novosiga.novosiga.dto.SugestaoDTO;
 import com.novosiga.novosiga.entity.Curso;
 import com.novosiga.novosiga.service.CursoService;
 
@@ -28,10 +31,27 @@ public class CursoController {
     }
 
     @GetMapping("/listar")
-    public String listar(Model model) {
-        List<Curso> cursos = cursoService.findAll();
+    public String listar(@RequestParam(required = false) String termo,
+                         @RequestParam(required = false) Integer minCarga,
+                         @RequestParam(required = false) Integer maxCarga,
+                         Model model) {
+        boolean temFiltroAtivo = (termo != null && !termo.isBlank())
+                || minCarga != null
+                || maxCarga != null;
+
+        List<Curso> cursos = cursoService.buscarComFiltros(termo, minCarga, maxCarga);
         model.addAttribute("cursos", cursos);
+        model.addAttribute("termo", termo);
+        model.addAttribute("minCarga", minCarga);
+        model.addAttribute("maxCarga", maxCarga);
+        model.addAttribute("temFiltroAtivo", temFiltroAtivo);
         return "curso/listarCursos";
+    }
+
+    @GetMapping("/sugestoes")
+    @ResponseBody
+    public List<SugestaoDTO> sugestoes(@RequestParam(defaultValue = "") String termo) {
+        return cursoService.buscarSugestoes(termo);
     }
 
     @GetMapping("/criar")

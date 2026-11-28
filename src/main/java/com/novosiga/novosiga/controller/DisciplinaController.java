@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 
 import org.springframework.web.bind.annotation.RequestParam;
 
+import com.novosiga.novosiga.dto.SugestaoDTO;
 import com.novosiga.novosiga.entity.Curso;
 import com.novosiga.novosiga.entity.Disciplina;
 import com.novosiga.novosiga.entity.Professor;
@@ -48,10 +49,35 @@ public class DisciplinaController {
     }
 
     @GetMapping("/listar")
-    public String listar(Model model) {
-        List<Disciplina> disciplinas = disciplinaService.findAll();
+    public String listar(@RequestParam(required = false) String termo,
+                         @RequestParam(required = false) Integer cursoId,
+                         @RequestParam(required = false) Integer professorId,
+                         @RequestParam(required = false) Integer minCarga,
+                         @RequestParam(required = false) Integer maxCarga,
+                         Model model) {
+        boolean temFiltroAtivo = (termo != null && !termo.isBlank())
+                || cursoId != null
+                || professorId != null
+                || minCarga != null
+                || maxCarga != null;
+
+        List<Disciplina> disciplinas = disciplinaService.buscarComFiltros(termo, cursoId, professorId, minCarga, maxCarga);
         model.addAttribute("disciplinas", disciplinas);
+        model.addAttribute("cursos", cursoService.findAll());
+        model.addAttribute("professores", professorService.findAll());
+        model.addAttribute("termo", termo);
+        model.addAttribute("cursoSelecionado", cursoId);
+        model.addAttribute("professorSelecionado", professorId);
+        model.addAttribute("minCarga", minCarga);
+        model.addAttribute("maxCarga", maxCarga);
+        model.addAttribute("temFiltroAtivo", temFiltroAtivo);
         return "disciplina/listarDisciplinas";
+    }
+
+    @GetMapping("/sugestoes")
+    @org.springframework.web.bind.annotation.ResponseBody
+    public List<SugestaoDTO> sugestoes(@RequestParam(defaultValue = "") String termo) {
+        return disciplinaService.buscarSugestoes(termo);
     }
 
     @GetMapping("/criar")

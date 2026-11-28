@@ -10,7 +10,10 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 
+import com.novosiga.novosiga.dto.SugestaoDTO;
 import com.novosiga.novosiga.entity.Professor;
 import com.novosiga.novosiga.service.ProfessorService;
 
@@ -28,10 +31,25 @@ public class ProfessorController {
     }
 
     @GetMapping("/listar")
-    public String listar(Model model) {
-        List<Professor> professores = professorService.findAll();
+    public String listar(@RequestParam(required = false) String termo,
+                         @RequestParam(required = false) String graduacao,
+                         Model model) {
+        boolean temFiltroAtivo = (termo != null && !termo.isBlank())
+                || (graduacao != null && !graduacao.isBlank());
+
+        List<Professor> professores = professorService.buscarComFiltros(termo, graduacao);
         model.addAttribute("professores", professores);
+        model.addAttribute("graduacoes", professorService.listarGraduacoes());
+        model.addAttribute("termo", termo);
+        model.addAttribute("graduacaoSelecionada", graduacao);
+        model.addAttribute("temFiltroAtivo", temFiltroAtivo);
         return "professor/listarProfessores";
+    }
+
+    @GetMapping("/sugestoes")
+    @ResponseBody
+    public List<SugestaoDTO> sugestoes(@RequestParam(defaultValue = "") String termo) {
+        return professorService.buscarSugestoes(termo);
     }
 
     @GetMapping("/criar")

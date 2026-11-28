@@ -10,10 +10,10 @@
 
 O **Novo SIGA** é uma aplicação Web desenvolvida em **Spring Boot** com **Thymeleaf** e **PostgreSQL** voltada à gestão acadêmica e ao catálogo de produtos/pedidos institucionais (contendo cadastro de produtos com imagem e valor, além de módulo de pedidos com carrinho de itens, cálculo de subtotais e totalizador).
 
-Para a **Avaliação Final de Projeto de Encontrabilidade**, o módulo de **Produtos** (`/produtos/listar`) foi evoluído de uma listagem estática (`findAll()`) para uma experiência completa de localização de itens, integrando **três recursos de encontrabilidade** (superando o mínimo de dois exigidos no enunciado):
+Para a **Avaliação Final de Projeto de Encontrabilidade**, todas as listagens do sistema (**Produtos, Alunos, Professores, Cursos, Disciplinas e Pedidos**) foram evoluídas de consultas estáticas (`findAll()`) para uma experiência completa de localização de registros, integrando **três recursos de encontrabilidade** (superando o mínimo de dois exigidos no enunciado):
 
 1. **Campo de Pesquisa** (busca por palavras-chave em múltiplos atributos).
-2. **Filtros de Pesquisa** (refinamento cumulativo por marca e faixa de preço).
+2. **Filtros de Pesquisa** (refinamento cumulativo específico por módulo).
 3. **Sugestões de Busca / Autocomplete** (sugestões em tempo real enquanto o usuário digita).
 
 ---
@@ -65,6 +65,16 @@ Para a **Avaliação Final de Projeto de Encontrabilidade**, o módulo de **Prod
 - **Como funciona:** A partir de **2 caracteres digitados** no campo de pesquisa, o frontend aguarda um intervalo de `debounce` de **250ms** e consulta de forma assíncrona o endpoint REST dedicado `GET /produtos/sugestoes?termo=...`. O servidor retorna em JSON até **5 produtos** correspondentes (`ProdutoSugestaoDTO`), renderizados em um dropdown com **miniatura do produto** (ou ícone fallback), **descrição**, **marca/modelo** e **preço formatado em BRL**.
 - **Interação:** Suporta seleção por clique (`mousedown`) ou teclado (`ArrowDown`, `ArrowUp`, `Enter`, `Escape`). Ao escolher uma sugestão, o campo é preenchido e a filtragem é executada imediatamente. Se nenhum item corresponder, o dropdown informa *"Nenhuma sugestão encontrada."*.
 - **Contribuição para a encontrabilidade:** Antecipa resultados antes mesmo do recarregamento da página, reduz erros de digitação e acelera drasticamente o tempo até a localização do item desejado.
+
+### 4.4. Cobertura em Todos os Módulos do Sistema
+Além de **Produtos** (utilizado como exemplo principal nos slides de apresentação), o mesmo padrão de **Campo de Pesquisa + Filtros Dinâmicos + Sugestões de Busca (Autocomplete)** foi implementado em todas as entidades do sistema:
+
+- **Produtos (`/produtos/listar` e `/produtos/sugestoes`):** pesquisa em `descricao`, `marca` e `modelo`; filtros por `marca` e faixa de preço (`minPreco`/`maxPreco`).
+- **Alunos (`/alunos/listar` e `/alunos/sugestoes`):** pesquisa em `nomeAluno`, `cpfAluno` e `cidadeAluno`; filtros por `cursoId` e `estado` (UF); sugestões com miniatura via `/alunos/foto/{id}` sem trafegar `@Lob`.
+- **Professores (`/professores/listar` e `/professores/sugestoes`):** pesquisa em `nomeProfessor`, `cpfProfessor` e `graduacaoProfessor`; filtro dinâmico por `graduacao`.
+- **Cursos (`/cursos/listar` e `/cursos/sugestoes`):** pesquisa em `nomeCurso` e `descricaoCurso`; filtro por faixa de carga horária (`minCarga`/`maxCarga`).
+- **Disciplinas (`/disciplinas/listar` e `/disciplinas/sugestoes`):** pesquisa em `nomeDisciplina` e `siglaDisciplina`; filtros por `cursoId`, `professorId` e carga horária (`minCarga`/`maxCarga`).
+- **Pedidos (`/pedidos/listar` e `/pedidos/sugestoes`):** pesquisa por nome/CPF do aluno; filtros por período (`dataInicio`/`dataFim`) e faixa de valor (`minTotal`/`maxTotal`).
 
 ---
 
@@ -158,14 +168,14 @@ Os testes unitários (`ProdutoServiceTest`) e os testes de camada Web/Thymeleaf 
 
 - **Windows (PowerShell):**
   ```powershell
-  .\mvnw.cmd test "-Dtest=ProdutoServiceTest,ProdutoControllerTest"
+  .\mvnw.cmd test "-Dtest=ProdutoServiceTest,ProdutoControllerTest,ModulosEncontrabilidadeControllerTest"
   ```
 - **Linux / macOS:**
   ```bash
-  ./mvnw test -Dtest=ProdutoServiceTest,ProdutoControllerTest
+  ./mvnw test -Dtest=ProdutoServiceTest,ProdutoControllerTest,ModulosEncontrabilidadeControllerTest
   ```
 
-Resultado esperado: **8 testes executados, 0 falhas, 0 erros**, validando:
+Resultado esperado: **13 testes executados, 0 falhas, 0 erros** (ou **14 testes** rodando `.\mvnw.cmd test` completo com o PostgreSQL ativo), validando:
 - Corte de termos com menos de 2 caracteres e normalização/limite de 5 resultados nas sugestões.
 - Listagem de marcas distintas.
 - Inversão automática de `minPreco > maxPreco` na `Specification`.
